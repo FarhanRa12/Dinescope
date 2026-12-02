@@ -7,7 +7,7 @@ use App\Http\Controllers\ProfileController;
 
 // Halaman utama
 Route::get('/', function () {
-    return view('welcome');
+    return view('login');
 });
 
 // Register
