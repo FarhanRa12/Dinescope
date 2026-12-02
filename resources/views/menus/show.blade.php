@@ -10,9 +10,10 @@
 </head>
 <body class="antialiased min-h-screen pb-20">
     @php
-        $ratingVal = $menu->reviews_avg_rating ? number_format($menu->reviews_avg_rating, 1, ',', '.') : '4,9';
+        $ratingVal = $menu->reviews_avg_rating ? number_format($menu->reviews_avg_rating, 1, ',', '.') : '0,0';
     @endphp
     <div class="max-w-[1000px] mx-auto px-6 pt-8">
+        <!-- Breadcrumb -->
         <div class="text-[12.5px] flex items-center gap-2 mb-6">
             <a href="{{ route('menus.index') }}" class="text-[#B88935] hover:underline">← Kembali ke Katalog</a>
             <span class="text-[#8E7D70]">/</span>
@@ -21,6 +22,7 @@
             <span class="text-[#F5EFE6] font-medium">{{ $menu->name }}</span>
         </div>
 
+        <!-- Kartu Detail Utama Menu -->
         <div class="rounded-[22px] border border-[#5A4433] bg-[#2B1D13] p-6 md:p-8 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
             <div class="md:col-span-5 bg-white rounded-2xl p-6 h-[280px] flex items-center justify-center">
                 <img src="{{ $menu->image ? asset('storage/' . $menu->image) : 'https://placehold.co/400x300/ffffff/241910?text=No+Image' }}"
@@ -54,8 +56,50 @@
             </div>
         </div>
 
+        <!-- POSISI TEPATNYA DI SINI: RATA-RATA REVIEW, FORM ULASAN & RIWAYAT REVIEW -->
+        <div class="mt-10 pt-8 border-t border-[#4A382B]">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                <div>
+                    <h2 class="text-[20px] font-bold text-[#B48A3E]">Riwayat &amp; Daftar Review Menu Ini</h2>
+                    <p class="text-[12.5px] text-[#C8BDB3] mt-0.5">
+                        Rata-rata rating: <strong class="text-[#FACC15]">★ {{ $ratingVal }}</strong> ({{ $menu->reviews_count }} ulasan)
+                    </p>
+                </div>
+            </div>
+
+            {{-- Form Ulasan Khusus Menu Ini --}}
+            @include('reviews._form', ['selectedMenuId' => $menu->id])
+
+            {{-- Daftar Riwayat Review Menu Ini --}}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                @forelse($menu->reviews()->with('user')->latest()->get() as $rev)
+                    <div class="rounded-[18px] bg-[#3A2D23] p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-11 h-11 rounded-full bg-[#D9D9D9] shrink-0"></div>
+                                <div>
+                                    <h4 class="text-[#F5EFE6] font-bold text-[15px]">{{ $rev->user->name ?? 'Pengunjung' }}</h4>
+                                    <span class="text-[11px] text-[#9E9389]">{{ $rev->created_at->format('H:i') }} · {{ $rev->created_at->diffForHumans() }}</span>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-1 mt-3">
+                                @for($i = 1; $i <= 5; $i++)
+                                    <span class="text-[16px] {{ $i <= $rev->rating ? 'text-[#FACC15]' : 'text-[#8E8E8E]' }}">★</span>
+                                @endfor
+                            </div>
+                        </div>
+                        <p class="text-[#F5EFE6] text-[12.5px] mt-3">{{ $rev->comment }}</p>
+                    </div>
+                @empty
+                    <p class="text-[#C8BDB3] text-[13px] col-span-2">Belum ada riwayat review untuk menu ini. Jadilah yang pertama mengulas!</p>
+                @endforelse
+            </div>
+        </div>
+
+        <!-- Menu Lainnya di Kategori Ini -->
         @if($relatedMenus->isNotEmpty())
-            <div class="mt-12">
+            <div class="mt-12 pt-8 border-t border-[#4A382B]">
                 <h2 class="text-[18px] font-bold text-[#B48A3E] mb-4">Menu Lainnya di {{ $menu->category->nama_kategori ?? 'Kategori Ini' }}</h2>
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
                     @foreach($relatedMenus as $item)

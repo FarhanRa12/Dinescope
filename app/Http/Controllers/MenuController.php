@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Menu;
+use App\Models\Review;
 use Illuminate\Http\Request;
 
 class MenuController extends Controller
@@ -26,7 +27,14 @@ class MenuController extends Controller
             ->latest()
             ->get();
 
-        return view('menus.index', compact('menus', 'categories'));
+        $reviews = Review::with('user')
+            ->when($request->q_ulasan, fn($q, $search) => $q->where('comment', 'like', "%{$search}%")
+                ->orWhereHas('user', fn($u) => $u->where('name', 'like', "%{$search}%")))
+            ->when($request->bintang, fn($q, $star) => $q->where('rating', $star))
+            ->latest()
+            ->get();
+
+        return view('menus.index', compact('menus', 'categories', 'reviews'));
     }
 
     public function show(Menu $menu)

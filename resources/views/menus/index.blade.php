@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -21,7 +21,7 @@
                 </a>
                 <nav class="hidden md:flex items-center gap-8 text-[13.5px] font-medium">
                     <a href="{{ route('menus.index') }}" class="text-[#C89D4C] hover:text-[#E0B35C] transition">Jelajah restoran</a>
-                    <a href="#" class="text-[#8E7D70] hover:text-[#D5C7BA] transition">Ulasan saya</a>
+                    <a href="#section-ulasan" onclick="setActiveTab('ulasan')" class="text-[#8E7D70] hover:text-[#D5C7BA] transition">Ulasan saya</a>
                     <a href="#" class="text-[#8E7D70] hover:text-[#D5C7BA] transition">About Us</a>
                 </nav>
             </div>
@@ -102,20 +102,26 @@
             </div>
         </section>
 
-        <!-- SUB-NAVIGATION TABS -->
+        <!-- SUB-NAVIGATION TABS (DIUBAH JADI KLIKABLE) -->
         <section class="mt-6 border-b border-[#4A382B] flex flex-wrap items-center justify-between gap-4">
             <div class="flex items-center gap-8 text-[13.5px]">
-                <span class="pb-3.5 font-semibold text-[#C89D4C] border-b-2 border-[#C89D4C]">Menu &amp; rating</span>
-                <span class="pb-3.5 font-medium text-[#7D6C5E]">Ulasan (128)</span>
-                <span class="pb-3.5 font-medium text-[#7D6C5E]">Info restoran</span>
+                <a href="#section-menu" id="tab-menu" onclick="setActiveTab('menu')"
+                   class="pb-3.5 font-semibold text-[#C89D4C] border-b-2 border-[#C89D4C] transition">
+                    Menu &amp; rating
+                </a>
+                <a href="#section-ulasan" id="tab-ulasan" onclick="setActiveTab('ulasan')"
+                   class="pb-3.5 font-medium text-[#7D6C5E] hover:text-[#D5C7BA] border-b-2 border-transparent transition">
+                    Ulasan (128)
+                </a>
+                <a href="#" class="pb-3.5 font-medium text-[#7D6C5E] hover:text-[#D5C7BA] transition">
+                    Info restoran
+                </a>
             </div>
-            <button class="mb-2.5 bg-white hover:bg-neutral-100 text-[#241910] text-[12px] font-semibold px-4 py-2 rounded-lg flex items-center gap-2 transition">
-                <span>♡ Simpan restoran</span>
-            </button>
+            
         </section>
 
         <!-- HEADER KATALOG + FILTER KATEGORI & RATING -->
-        <section class="mt-8">
+        <section id="section-menu" class="mt-8 scroll-mt-6">
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
                 <div>
                     <h2 class="text-[22px] font-bold text-[#B48A3E] leading-tight">Mau coba yang mana?</h2>
@@ -193,6 +199,29 @@
                 </div>
             @endif
         </section>
+
+        {{-- MEMANGGIL FILE ULASAN TERPISAH --}}
+        @include('menus._ulasan')
     </main>
+
+    <!-- SCRIPT PINDAH TAB AKTIF -->
+    <script>
+        function setActiveTab(tab) {
+            const tabMenu = document.getElementById('tab-menu');
+            const tabUlasan = document.getElementById('tab-ulasan');
+
+            if (tab === 'ulasan') {
+                tabUlasan.className = 'pb-3.5 font-semibold text-[#C89D4C] border-b-2 border-[#C89D4C] transition';
+                tabMenu.className   = 'pb-3.5 font-medium text-[#7D6C5E] hover:text-[#D5C7BA] border-b-2 border-transparent transition';
+            } else {
+                tabMenu.className   = 'pb-3.5 font-semibold text-[#C89D4C] border-b-2 border-[#C89D4C] transition';
+                tabUlasan.className = 'pb-3.5 font-medium text-[#7D6C5E] hover:text-[#D5C7BA] border-b-2 border-transparent transition';
+            }
+        }
+
+        if (window.location.hash === '#section-ulasan' || new URLSearchParams(window.location.search).has('q_ulasan') || new URLSearchParams(window.location.search).has('bintang')) {
+            setActiveTab('ulasan');
+        }
+    </script>
 </body>
 </html>
