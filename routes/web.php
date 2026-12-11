@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -23,6 +22,27 @@ Route::get('/login', [AuthController::class, 'showLogin'])
 
 Route::post('/login', [AuthController::class, 'login'])
     ->name('login.process');
+
+// Forgot Password - OTP
+Route::get('/forgot-password', [AuthController::class, 'showForgotPassword'])
+    ->name('password.request');
+
+Route::post('/forgot-password', [AuthController::class, 'sendOtp'])
+    ->name('password.email');
+
+// Verifikasi OTP
+Route::get('/verify-otp', [AuthController::class, 'showVerifyOtp'])
+    ->name('password.verify');
+
+Route::post('/verify-otp', [AuthController::class, 'verifyOtp'])
+    ->name('password.verify.process');
+
+// Reset Password
+Route::get('/reset-password', [AuthController::class, 'showResetPassword'])
+    ->name('password.reset');
+
+Route::post('/reset-password', [AuthController::class, 'resetPassword'])
+    ->name('password.store');
 
 // Logout
 Route::post('/logout', [AuthController::class, 'logout'])
