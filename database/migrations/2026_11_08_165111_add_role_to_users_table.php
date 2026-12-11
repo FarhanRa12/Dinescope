@@ -6,14 +6,12 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-   public function up(): void
-{
-    if (!Schema::hasColumn('users', 'role')) {
+    public function up(): void
+    {
         Schema::table('users', function (Blueprint $table) {
-            $table->string('role')->default('user');
+            $table->string('role')->default('user')->after('password');
         });
     }
-}
 
     public function down(): void
     {
