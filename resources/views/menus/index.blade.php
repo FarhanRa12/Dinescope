@@ -149,10 +149,6 @@
 
             <div class="pb-2.5">
                 @auth
-                    <button type="button" onclick="openReviewModal()"
-                        class="px-4 py-2 rounded-lg bg-[#B88935] hover:bg-[#C7963E] text-white text-[12.5px] font-semibold transition">
-                        + Tulis Ulasan
-                    </button>
                 @else
                     <a href="{{ route('login') }}"
                         class="inline-block px-4 py-2 rounded-lg border border-[#B88935] text-[#C89D4C] hover:bg-[#2F1E14] text-[12.5px] font-semibold transition">
@@ -184,12 +180,13 @@
                         @endforeach
                     </select>
 
-                    <select name="rating" onchange="this.form.submit()"
+                   <select name="rating" onchange="this.form.submit()"
                         class="h-[36px] px-3.5 rounded-lg bg-[#2E2015] border border-[#5A4433] text-[#F5EFE6] text-[12px] focus:outline-none">
                         <option value="">Semua Rating</option>
-                        <option value="4.8" {{ request('rating') == '4.8' ? 'selected' : '' }}>★ 4,8 ke atas</option>
-                        <option value="4.5" {{ request('rating') == '4.5' ? 'selected' : '' }}>★ 4,5 ke atas</option>
                         <option value="4.0" {{ request('rating') == '4.0' ? 'selected' : '' }}>★ 4,0 ke atas</option>
+                        <option value="3.0" {{ request('rating') == '3.0' ? 'selected' : '' }}>★ 3,0 ke atas</option>
+                        <option value="2.0" {{ request('rating') == '2.0' ? 'selected' : '' }}>★ 2,0 ke atas</option>
+                        <option value="1.0" {{ request('rating') == '1.0' ? 'selected' : '' }}>★ 1,0 ke atas</option>
                     </select>
 
                     @if(request()->hasAny(['q', 'category', 'rating']))

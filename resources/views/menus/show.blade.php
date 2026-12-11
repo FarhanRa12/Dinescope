@@ -25,7 +25,7 @@
         <!-- Kartu Detail Utama Menu -->
         <div class="rounded-[22px] border border-[#5A4433] bg-[#2B1D13] p-6 md:p-8 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
             <div class="md:col-span-5 bg-white rounded-2xl p-6 h-[280px] flex items-center justify-center">
-                <img src="{{ $menu->image ? asset('storage/' . $menu->image) : 'https://placehold.co/400x300/ffffff/241910?text=No+Image' }}"
+                <img src="{{ $menu->image ? asset('storage/' . basename($menu->image)) : 'https://placehold.co/400x300/ffffff/241910?text=No+Image' }}"
                      alt="{{ $menu->name }}" class="max-h-full max-w-full object-contain">
             </div>
 
@@ -60,7 +60,7 @@
         <div class="mt-10 pt-8 border-t border-[#4A382B]">
             <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
                 <div>
-                    <h2 class="text-[20px] font-bold text-[#B48A3E]">Riwayat &amp; Daftar Review Menu Ini</h2>
+                    <h2 class="text-[20px] font-bold text-[#B48A3E]">Riwayat & Daftar Review Menu Ini</h2>
                     <p class="text-[12.5px] text-[#C8BDB3] mt-0.5">
                         Rata-rata rating: <strong class="text-[#FACC15]">★ {{ $ratingVal }}</strong> ({{ $menu->reviews_count }} ulasan)
                     </p>
@@ -68,7 +68,7 @@
             </div>
 
             {{-- Form Ulasan Khusus Menu Ini --}}
-            @include('reviews._form', ['selectedMenuId' => $menu->id])
+            @include('reviews._form')
 
             {{-- Daftar Riwayat Review Menu Ini --}}
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -104,7 +104,7 @@
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
                     @foreach($relatedMenus as $item)
                         <a href="{{ route('menus.show', $item) }}" class="bg-white rounded-xl p-3.5 block hover:-translate-y-1 transition">
-                            <img src="{{ $item->image ? asset('storage/' . $item->image) : 'https://placehold.co/300x200/ffffff/241910?text=No+Image' }}"
+                            <img src="{{ $item->image ? asset('storage/' . basename($item->image)) : 'https://placehold.co/300x200/ffffff/241910?text=No+Image' }}"
                                  class="w-full h-24 object-contain mb-2">
                             <h4 class="text-[#1A1A1A] font-bold text-[13px] truncate">{{ $item->name }}</h4>
                             <p class="text-[#6E6E6E] text-[12px] font-semibold mt-1">Rp{{ number_format($item->price, 0, ',', '.') }}</p>

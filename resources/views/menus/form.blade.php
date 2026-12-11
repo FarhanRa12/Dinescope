@@ -1,83 +1,92 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ isset($menu) ? 'Edit Menu' : 'Tambah Menu' }} - Dinescope</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>body { background-color: #241910; color: #F5EFE6; font-family: 'Plus Jakarta Sans', sans-serif; }</style>
-</head>
-<body class="antialiased min-h-screen py-10 px-6">
-    <div class="max-w-[600px] mx-auto rounded-[22px] border border-[#5A4433] bg-[#2B1D13] p-7">
-        <div class="flex items-center justify-between mb-6">
-            <h1 class="text-[22px] font-bold text-[#B48A3E]">
-                {{ isset($menu) ? 'Edit Menu: ' . $menu->name : 'Tambah Menu Baru' }}
-            </h1>
-            <a href="{{ route('menus.index') }}" class="text-[12.5px] text-[#C8BDB3] hover:underline">Batal</a>
-        </div>
+@php
+    $isLockedMenu = isset($menu);
+    $existingReview = (auth()->check() && $isLockedMenu)
+        ? \App\Models\Review::where('user_id', auth()->id())->where('menu_id', $menu->id)->first()
+        : null;
+@endphp
 
-        @if ($errors->any())
-            <div class="mb-5 p-3.5 rounded-xl bg-red-900/50 border border-red-500 text-red-200 text-[12.5px]">
-                <ul class="list-disc pl-4 space-y-1">
-                    @foreach ($errors->all() as $error) <li>{{ $error }}</li> @endforeach
-                </ul>
+<div id="review-form-wrapper" class="rounded-[20px] border border-[#5A4433] bg-[#2B1D13] p-6 mb-10">
+    <h2 class="text-[18px] font-bold text-[#F5EFE6] mb-1">Bagaimana Pendapatmu?</h2>
+    <p class="text-[12px] text-[#9E9389] mb-5">Setiap pengguna hanya dapat memberikan 1 ulasan permanen untuk menu ini.</p>
+
+    @auth
+        @if($existingReview)
+            <div class="rounded-xl bg-[#241910] border border-[#5A4433] p-4 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-[13px] font-semibold text-[#C89D4C]">✓ Kamu sudah mengulas menu ini</span>
+                    <span class="text-[12px] font-bold text-[#FACC15]">★ {{ number_format($existingReview->rating, 1, ',', '.') }}</span>
+                </div>
+                <p class="text-[12.5px] text-[#D5C7BA] italic">"{{ $existingReview->comment }}"</p>
+                <p class="text-[11px] text-[#8E7D70]">Ulasan bersifat permanen dan tidak dapat dikirim ulang atau diubah.</p>
             </div>
+        @else
+            <form id="review-api-form" action="{{ route('reviews.store') }}" method="POST" class="space-y-4">
+                @csrf
+
+                <div>
+                    <label class="block text-[12.5px] font-semibold text-[#D5C7BA] mb-1.5">Menu yang Dinilai</label>
+                    @if($isLockedMenu)
+                        <input type="hidden" id="menu_id" name="menu_id" value="{{ $menu->id }}">
+                        <input type="text" value="{{ $menu->name }}" disabled readonly
+                            class="w-full rounded-xl bg-[#1E140D] border border-[#4A382B] px-4 py-2.5 text-[13.5px] text-[#A8988A] font-semibold cursor-not-allowed select-none">
+                    @else
+                        @php $menuList = $menus ?? \App\Models\Menu::orderBy('name')->get(); @endphp
+                        <select id="menu_id" name="menu_id" required
+                            class="w-full rounded-xl bg-[#241910] border border-[#4A382B] px-4 py-2.5 text-[13.5px] text-[#F5EFE6] focus:border-[#C89D4C] focus:outline-none">
+                            <option value="">-- Pilih Menu --</option>
+                            @foreach($menuList as $menuItem)
+                                <option value="{{ $menuItem->id }}">{{ $menuItem->name }}</option>
+                            @endforeach
+                        </select>
+                    @endif
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="taste_rating" class="block text-[12.5px] font-semibold text-[#D5C7BA] mb-1.5">Bagaimana rasa dan kualitas menu ini?</label>
+                        <select id="taste_rating" name="taste_rating" required
+                            class="w-full rounded-xl bg-[#241910] border border-[#4A382B] px-4 py-2.5 text-[13.5px] text-[#FACC15] font-semibold focus:border-[#C89D4C] focus:outline-none">
+                            <option value="5">★★★★★ (5 - Sangat Enak)</option>
+                            <option value="4">★★★★☆ (4 - Enak)</option>
+                            <option value="3">★★★☆☆ (3 - Cukup)</option>
+                            <option value="2">★★☆☆☆ (2 - Kurang)</option>
+                            <option value="1">★☆☆☆☆ (1 - Tidak Enak)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="presentation_rating" class="block text-[12.5px] font-semibold text-[#D5C7BA] mb-1.5">Bagaimana penyajian menu ini?</label>
+                        <select id="presentation_rating" name="presentation_rating" required
+                            class="w-full rounded-xl bg-[#241910] border border-[#4A382B] px-4 py-2.5 text-[13.5px] text-[#FACC15] font-semibold focus:border-[#C89D4C] focus:outline-none">
+                            <option value="5">★★★★★ (5 - Sangat Menarik)</option>
+                            <option value="4">★★★★☆ (4 - Menarik)</option>
+                            <option value="3">★★★☆☆ (3 - Cukup)</option>
+                            <option value="2">★★☆☆☆ (2 - Kurang)</option>
+                            <option value="1">★☆☆☆☆ (1 - Tidak Menarik)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="comment" class="block text-[12.5px] font-semibold text-[#D5C7BA] mb-1.5">Tulis Ulasanmu</label>
+                    <textarea id="comment" name="comment" rows="3" maxlength="500" required placeholder="Ceritakan pengalamanmu..."
+                        class="w-full rounded-xl bg-[#241910] border border-[#4A382B] px-4 py-3 text-[13.5px] text-[#F5EFE6] placeholder-[#7C6D62] focus:border-[#C89D4C] focus:outline-none"></textarea>
+                </div>
+
+                <div class="flex items-center justify-between pt-1">
+                    <p id="review-api-feedback" class="text-[12.5px] text-red-400">
+                        @if($errors->any()) {{ $errors->first() }} @endif
+                    </p>
+                    <button type="submit" id="review-submit-btn" class="px-6 py-2.5 rounded-xl bg-[#B88935] hover:bg-[#C89D4C] text-white text-[13.5px] font-bold transition">
+                        Kirim Ulasan
+                    </button>
+                </div>
+            </form>
         @endif
-
-        <form action="{{ isset($menu) ? route('menus.update', $menu) : route('menus.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4 text-[13px]">
-            @csrf
-            @if(isset($menu)) @method('PUT') @endif
-
-            <div>
-                <label class="block mb-1.5 text-[#D8CFC6] font-medium">Nama Menu</label>
-                <input type="text" name="name" value="{{ old('name', $menu->name ?? '') }}" required
-                    class="w-full h-10 px-3.5 rounded-lg bg-[#241910] border border-[#5A4433] text-white focus:border-[#B88935] focus:outline-none">
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="block mb-1.5 text-[#D8CFC6] font-medium">Kategori</label>
-                    <select name="category_id" required
-                        class="w-full h-10 px-3.5 rounded-lg bg-[#241910] border border-[#5A4433] text-white focus:border-[#B88935] focus:outline-none">
-                        @foreach($categories as $cat)
-                            <option value="{{ $cat->id }}" {{ old('category_id', $menu->category_id ?? '') == $cat->id ? 'selected' : '' }}>
-                                {{ $cat->nama_kategori }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div>
-                    <label class="block mb-1.5 text-[#D8CFC6] font-medium">Harga (Rp)</label>
-                    <input type="number" name="price" value="{{ old('price', $menu->price ?? '') }}" placeholder="65000" required
-                        class="w-full h-10 px-3.5 rounded-lg bg-[#241910] border border-[#5A4433] text-white focus:border-[#B88935] focus:outline-none">
-                </div>
-            </div>
-
-            <div>
-                <label class="block mb-1.5 text-[#D8CFC6] font-medium">Deskripsi Singkat</label>
-                <textarea name="description" rows="3" required
-                    class="w-full p-3.5 rounded-lg bg-[#241910] border border-[#5A4433] text-white focus:border-[#B88935] focus:outline-none">{{ old('description', $menu->description ?? '') }}</textarea>
-            </div>
-
-            <div>
-                <label class="block mb-1.5 text-[#D8CFC6] font-medium">Foto Makanan</label>
-                <input type="file" name="image" accept="image/*"
-                    class="w-full text-[12px] text-[#C8BDB3] file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-[#B88935] file:text-white file:font-semibold hover:file:bg-[#C7963E]">
-            </div>
-
-            <div class="flex items-center gap-2 pt-1">
-                <input type="checkbox" id="is_available" name="is_available" value="1"
-                    {{ old('is_available', $menu->is_available ?? true) ? 'checked' : '' }}
-                    class="w-4 h-4 accent-[#B88935]">
-                <label for="is_available" class="text-[#D8CFC6]">Menu tersedia (Ready Stock)</label>
-            </div>
-
-            <button type="submit" class="w-full h-11 mt-2 rounded-lg bg-[#B88935] hover:bg-[#C7963E] text-white font-semibold transition">
-                {{ isset($menu) ? 'Simpan Perubahan' : 'Simpan Menu' }}
-            </button>
-        </form>
-    </div>
-</body>
-</html>
+    @else
+        <div class="rounded-xl bg-[#241910] border border-[#4A382B] p-4 flex flex-wrap items-center justify-between gap-4">
+            <p class="text-[13px] text-[#C8BDB3]">Silakan masuk terlebih dahulu untuk memberikan rating dan ulasan menu.</p>
+            <a href="{{ route('login') }}" class="px-5 py-2 rounded-lg bg-[#B88935] text-white text-[12.5px] font-semibold">Login Sekarang</a>
+        </div>
+    @endauth
+</div>

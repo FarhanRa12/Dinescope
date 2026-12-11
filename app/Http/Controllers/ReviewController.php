@@ -47,6 +47,17 @@ class ReviewController extends Controller
             'comment'             => 'required|string|max:500',
         ]);
 
+        // Cegah ulasan ganda pada menu yang sama oleh akun yang sama
+        $alreadyReviewed = Review::where('user_id', Auth::id())
+            ->where('menu_id', $data['menu_id'])
+            ->exists();
+
+        if ($alreadyReviewed) {
+            return back()->withErrors([
+                'menu_id' => 'Kamu sudah pernah memberikan ulasan untuk menu ini.',
+            ]);
+        }
+
         $taste = $data['taste_rating'] ?? $data['rating'];
         $presentation = $data['presentation_rating'] ?? $data['rating'];
         $overallRating = $data['rating'] ?? (int) round(($taste + $presentation) / 2);
@@ -129,6 +140,18 @@ class ReviewController extends Controller
             'presentation_rating' => 'required_without:rating|nullable|integer|min:1|max:5',
             'comment'             => 'required|string|max:500',
         ]);
+
+        // Cegah ulasan ganda pada menu yang sama oleh akun yang sama
+        $alreadyReviewed = Review::where('user_id', $request->user()->id)
+            ->where('menu_id', $data['menu_id'])
+            ->exists();
+
+        if ($alreadyReviewed) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Kamu sudah pernah memberikan ulasan untuk menu ini.',
+            ], 422);
+        }
 
         $taste = $data['taste_rating'] ?? $data['rating'];
         $presentation = $data['presentation_rating'] ?? $data['rating'];

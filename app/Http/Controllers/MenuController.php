@@ -16,31 +16,33 @@ class MenuController extends Controller
         $menus = Menu::with('category')
             ->withCount('reviews')
             ->withAvg('reviews', 'rating')
-            ->when($request->q, function ($query, $search) {
+            ->when($request->filled('q'), function ($query) use ($request) {
+                $search = $request->q;
                 $query->where(function ($q) use ($search) {
                     $q->where('name', 'like', "%{$search}%")
                       ->orWhere('description', 'like', "%{$search}%");
                 });
             })
-            ->when($request->category, fn ($q, $catId) => $q->where('category_id', $catId))
-            ->when($request->rating, function ($query, $minRating) {
-                $query->where(function ($sub) {
-                    $sub->selectRaw('AVG(rating)')
-                        ->from('reviews')
-                        ->whereColumn('reviews.menu_id', 'menus.id');
-                }, '>=', $minRating);
+            ->when($request->filled('category'), fn ($q) => $q->where('category_id', $request->category))
+            ->when($request->filled('rating'), function ($query) use ($request) {
+                $min = (int) $request->rating;
+                $max = $min + 1;
+                $avgSubquery = 'CAST(COALESCE((SELECT AVG(rating) FROM reviews WHERE reviews.menu_id = menus.id), 0) AS REAL)';
+
+                $query->whereRaw("{$avgSubquery} >= CAST(? AS REAL) AND {$avgSubquery} < CAST(? AS REAL)", [$min, $max]);
             })
             ->latest()
             ->get();
 
         $reviews = Review::with(['user', 'menu'])
-            ->when($request->q_ulasan, function ($query, $search) {
+            ->when($request->filled('q_ulasan'), function ($query) use ($request) {
+                $search = $request->q_ulasan;
                 $query->where(function ($q) use ($search) {
                     $q->where('comment', 'like', "%{$search}%")
                       ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$search}%"));
                 });
             })
-            ->when($request->bintang, fn ($q, $star) => $q->where('rating', $star))
+            ->when($request->filled('bintang'), fn ($q) => $q->where('rating', $request->bintang))
             ->latest()
             ->get();
 
