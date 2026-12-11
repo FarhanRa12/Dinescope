@@ -15,7 +15,6 @@
                 <a href="{{ route('menus.index') }}"><img src="{{ asset('images/dine-scope.png') }}" alt="Dinescope" class="h-[46px]"></a>
                 <nav class="hidden md:flex items-center gap-8 text-[13.5px] font-medium">
                     <a href="{{ route('menus.index') }}" class="text-[#8E7D70] hover:text-[#D5C7BA]">Jelajah restoran</a>
-                    <a href="{{ route('reviews.index') }}" class="text-[#8E7D70] hover:text-[#D5C7BA]">Rating & Ulasan</a>
                     <a href="{{ route('reviews.my') }}" class="text-[#C89D4C]">Ulasan saya</a>
                 </nav>
             </div>
@@ -23,16 +22,11 @@
     </header>
 
     <main class="max-w-[900px] mx-auto px-6 pt-8">
-        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
-            <div>
-                <h1 class="text-[24px] font-extrabold text-[#B48A3E]">Riwayat Ulasan Saya</h1>
-                <p class="text-[12.5px] text-[#C8BDB3] mt-1">
-                    Kontribusi: <strong class="text-white">{{ $reviews->count() }} ulasan</strong> · Rata-rata rating Anda: ★ {{ number_format($avgUserRating, 1, ',', '.') }}
-                </p>
-            </div>
-            <a href="{{ route('reviews.index') }}" class="px-4 py-2 rounded-lg bg-[#B88935] text-white text-[12.5px] font-semibold">
-                + Tulis Ulasan Baru
-            </a>
+        <div class="mb-6">
+            <h1 class="text-[24px] font-extrabold text-[#B48A3E]">Riwayat Ulasan Saya</h1>
+            <p class="text-[12.5px] text-[#C8BDB3] mt-1">
+                Kontribusi: <strong class="text-white">{{ $reviews->count() }} ulasan</strong> · Rata-rata rating Anda: ★ {{ number_format($avgUserRating, 1, ',', '.') }}
+            </p>
         </div>
 
         <div class="space-y-4">

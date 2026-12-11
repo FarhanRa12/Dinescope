@@ -31,7 +31,6 @@
                 </a>
                 <nav class="hidden md:flex items-center gap-8 text-[13.5px] font-medium">
                     <a href="{{ route('menus.index') }}" class="text-[#C89D4C] hover:text-[#E0B35C] transition">Jelajah restoran</a>
-                    <a href="{{ route('reviews.index') }}" class="text-[#8E7D70] hover:text-[#D5C7BA] transition">Rating & Ulasan</a>
                     <a href="{{ route('reviews.my') }}" class="text-[#8E7D70] hover:text-[#D5C7BA] transition">Ulasan saya</a>
                 </nav>
             </div>
@@ -142,20 +141,16 @@
                    class="pb-3.5 font-medium text-[#7D6C5E] hover:text-[#D5C7BA] border-b-2 border-transparent transition">
                     Ulasan (<span id="tab-total-reviews">{{ $totalRestoReviews }}</span>)
                 </a>
-                <a href="{{ route('reviews.index') }}" class="pb-3.5 font-medium text-[#7D6C5E] hover:text-[#D5C7BA] transition">
-                    Semua ulasan
-                </a>
             </div>
 
-            <div class="pb-2.5">
-                @auth
-                @else
+            @guest
+                <div class="pb-2.5">
                     <a href="{{ route('login') }}"
                         class="inline-block px-4 py-2 rounded-lg border border-[#B88935] text-[#C89D4C] hover:bg-[#2F1E14] text-[12.5px] font-semibold transition">
                         Masuk untuk Mengulas
                     </a>
-                @endauth
-            </div>
+                </div>
+            @endguest
         </section>
 
         <!-- HEADER KATALOG + FILTER KATEGORI & RATING -->
@@ -180,16 +175,17 @@
                         @endforeach
                     </select>
 
-                   <select name="rating" onchange="this.form.submit()"
+                    <select name="rating" onchange="this.form.submit()"
                         class="h-[36px] px-3.5 rounded-lg bg-[#2E2015] border border-[#5A4433] text-[#F5EFE6] text-[12px] focus:outline-none">
                         <option value="">Semua Rating</option>
-                        <option value="4.0" {{ request('rating') == '4.0' ? 'selected' : '' }}>★ 4,0 ke atas</option>
-                        <option value="3.0" {{ request('rating') == '3.0' ? 'selected' : '' }}>★ 3,0 ke atas</option>
-                        <option value="2.0" {{ request('rating') == '2.0' ? 'selected' : '' }}>★ 2,0 ke atas</option>
-                        <option value="1.0" {{ request('rating') == '1.0' ? 'selected' : '' }}>★ 1,0 ke atas</option>
+                        <option value="5" {{ (string) request('rating') === '5' ? 'selected' : '' }}>★ 5 (5,0)</option>
+                        <option value="4" {{ (string) request('rating') === '4' ? 'selected' : '' }}>★ 4 (4,0 – 4,9)</option>
+                        <option value="3" {{ (string) request('rating') === '3' ? 'selected' : '' }}>★ 3 (3,0 – 3,9)</option>
+                        <option value="2" {{ (string) request('rating') === '2' ? 'selected' : '' }}>★ 2 (2,0 – 2,9)</option>
+                        <option value="1" {{ (string) request('rating') === '1' ? 'selected' : '' }}>★ 1 (1,0 – 1,9)</option>
                     </select>
 
-                    @if(request()->hasAny(['q', 'category', 'rating']))
+                    @if(request()->filled('q') || request()->filled('category') || request()->filled('rating'))
                         <a href="{{ route('menus.index') }}" class="h-[36px] px-3.5 rounded-lg bg-[#3D2B1F] hover:bg-[#4E3728] text-[#E5DDD5] text-[12px] flex items-center">
                             Reset
                         </a>
@@ -216,7 +212,7 @@
                             </div>
 
                             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                               @foreach ($items as $menu)
+                                @foreach ($items as $menu)
                                     @php
                                         $ratingVal = $menu->reviews_avg_rating ? number_format($menu->reviews_avg_rating, 1, ',', '.') : '0,0';
                                         $fallbackImg = 'https://placehold.co/400x300/2B1D13/F5EFE6?text=' . urlencode($menu->name);
@@ -273,74 +269,7 @@
         @include('menus._ulasan')
     </main>
 
-    <!-- POP-UP MODAL PEMBERIAN RATING & ULASAN (SESUAI PROPOSAL) -->
-    @auth
-        <div id="review-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 px-4">
-            <div class="w-full max-w-[480px] rounded-[22px] bg-[#2B1D13] border border-[#5A4433] p-6 shadow-2xl">
-                <div class="flex items-center justify-between mb-2">
-                    <h3 class="text-[20px] font-extrabold text-[#F5EFE6]">Bagaimana Pendapatmu?</h3>
-                    <button type="button" onclick="closeReviewModal()" class="text-[#9E9389] hover:text-white text-xl leading-none">×</button>
-                </div>
-                <p class="text-[11.5px] text-[#9E9389] mb-4">Ulasan yang dikirim bersifat permanen dan tidak dapat diubah atau dihapus.</p>
-
-                <form id="modal-review-form" class="space-y-4">
-                    <div>
-                        <label for="modal_menu_id" class="block text-[12px] font-semibold text-[#D5C7BA] mb-1">Pilih Menu</label>
-                        <select id="modal_menu_id" name="menu_id" required
-                            class="w-full rounded-xl bg-[#241910] border border-[#4A382B] px-3.5 py-2.5 text-[13px] text-[#F5EFE6] focus:border-[#C89D4C] focus:outline-none">
-                            <option value="">-- Pilih Menu yang Dinilai --</option>
-                            @foreach($menus as $m)
-                                <option value="{{ $m->id }}">{{ $m->name }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    <div>
-                        <label for="modal_taste_rating" class="block text-[12px] font-semibold text-[#D5C7BA] mb-1">Bagaimana rasa dan kualitas menu ini?</label>
-                        <select id="modal_taste_rating" name="taste_rating" required
-                            class="w-full rounded-xl bg-[#241910] border border-[#4A382B] px-3.5 py-2.5 text-[13px] text-[#FACC15] font-semibold focus:border-[#C89D4C] focus:outline-none">
-                            <option value="5">★★★★★ (5 - Sangat Enak)</option>
-                            <option value="4">★★★★☆ (4 - Enak)</option>
-                            <option value="3">★★★☆☆ (3 - Cukup)</option>
-                            <option value="2">★★☆☆☆ (2 - Kurang)</option>
-                            <option value="1">★☆☆☆☆ (1 - Tidak Enak)</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label for="modal_presentation_rating" class="block text-[12px] font-semibold text-[#D5C7BA] mb-1">Bagaimana penyajian menu ini?</label>
-                        <select id="modal_presentation_rating" name="presentation_rating" required
-                            class="w-full rounded-xl bg-[#241910] border border-[#4A382B] px-3.5 py-2.5 text-[13px] text-[#FACC15] font-semibold focus:border-[#C89D4C] focus:outline-none">
-                            <option value="5">★★★★★ (5 - Sangat Menarik)</option>
-                            <option value="4">★★★★☆ (4 - Menarik)</option>
-                            <option value="3">★★★☆☆ (3 - Cukup)</option>
-                            <option value="2">★★☆☆☆ (2 - Kurang)</option>
-                            <option value="1">★☆☆☆☆ (1 - Tidak Menarik)</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label for="modal_comment" class="block text-[12px] font-semibold text-[#D5C7BA] mb-1">Tulis Ulasanmu</label>
-                        <textarea id="modal_comment" name="comment" rows="3" maxlength="500" required placeholder="Ceritakan pengalamanmu..."
-                            class="w-full rounded-xl bg-[#241910] border border-[#4A382B] px-3.5 py-2.5 text-[13px] text-[#F5EFE6] placeholder-[#7C6D62] focus:border-[#C89D4C] focus:outline-none"></textarea>
-                    </div>
-
-                    <p id="modal-review-feedback" class="text-[12px]"></p>
-
-                    <div class="flex items-center justify-end gap-3 pt-2">
-                        <button type="button" onclick="closeReviewModal()" class="px-4 py-2 text-[13px] text-[#C8BDB3] hover:text-white">
-                            Tutup
-                        </button>
-                        <button type="submit" id="modal-submit-btn" class="px-5 py-2 rounded-xl bg-[#B88935] hover:bg-[#C89D4C] text-white text-[13px] font-bold transition">
-                            Kirim Ulasan
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    @endauth
-
-    <!-- SCRIPT PINDAH TAB AKTIF & POP-UP ULASAN API -->
+    <!-- SCRIPT PINDAH TAB AKTIF -->
     <script>
         function setActiveTab(tab) {
             const tabMenu = document.getElementById('tab-menu');
@@ -358,101 +287,6 @@
         if (window.location.hash === '#section-ulasan' || new URLSearchParams(window.location.search).has('q_ulasan') || new URLSearchParams(window.location.search).has('bintang')) {
             setActiveTab('ulasan');
         }
-
-        function openReviewModal() {
-            const modal = document.getElementById('review-modal');
-            if (modal) {
-                modal.classList.remove('hidden');
-                modal.classList.add('flex');
-            }
-        }
-
-        function closeReviewModal() {
-            const modal = document.getElementById('review-modal');
-            if (modal) {
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
-            }
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            const modalForm = document.getElementById('modal-review-form');
-            if (!modalForm) return;
-
-            modalForm.addEventListener('submit', async (e) => {
-                e.preventDefault();
-
-                const btn = document.getElementById('modal-submit-btn');
-                const feedback = document.getElementById('modal-review-feedback');
-                const fd = new FormData(modalForm);
-
-                const payload = {
-                    menu_id: Number(fd.get('menu_id')),
-                    taste_rating: Number(fd.get('taste_rating')),
-                    presentation_rating: Number(fd.get('presentation_rating')),
-                    comment: fd.get('comment'),
-                };
-
-                btn.disabled = true;
-                btn.textContent = 'Mengirim...';
-
-                try {
-                    const response = await fetch('/api/reviews', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Accept': 'application/json',
-                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-                        },
-                        body: JSON.stringify(payload),
-                    });
-
-                    const result = await response.json();
-
-                    if (!response.ok) {
-                        const msg = result.errors ? Object.values(result.errors)[0][0] : (result.message || 'Gagal mengirim ulasan.');
-                        feedback.className = 'text-[12px] text-red-400';
-                        feedback.textContent = msg;
-                        return;
-                    }
-
-                    // 1. Update rating kartu menu terkait
-                    const { menu_id, average_rating, total_reviews } = result.data.menu_rating;
-                    const cardRating = document.getElementById(`menu-card-rating-${menu_id}`);
-                    if (cardRating) {
-                        cardRating.querySelector('.menu-avg-val').textContent = Number(average_rating).toFixed(1).replace('.', ',');
-                        cardRating.querySelector('.menu-count-val').textContent = `${total_reviews} ulasan`;
-                    }
-
-                    // 2. Update rating & jumlah ulasan di Hero Banner dan Tab
-                    const heroAvg = document.getElementById('hero-avg-rating');
-                    const heroTotal = document.getElementById('hero-total-reviews');
-                    const tabTotal = document.getElementById('tab-total-reviews');
-                    const nextTotal = Number(heroTotal?.dataset.count || 0) + 1;
-
-                    if (heroAvg) {
-                        heroAvg.textContent = `★ ${Number(result.data.restaurant_average_rating).toFixed(1).replace('.', ',')}`;
-                    }
-                    if (heroTotal) {
-                        heroTotal.dataset.count = nextTotal;
-                        heroTotal.textContent = nextTotal;
-                    }
-                    if (tabTotal) {
-                        tabTotal.textContent = nextTotal;
-                    }
-
-                    modalForm.reset();
-                    feedback.textContent = '';
-                    closeReviewModal();
-                } catch (err) {
-                    feedback.className = 'text-[12px] text-red-400';
-                    feedback.textContent = 'Terjadi kesalahan koneksi saat menghubungi API.';
-                } finally {
-                    btn.disabled = false;
-                    btn.textContent = 'Kirim Ulasan';
-                }
-            });
-        });
     </script>
 </body>
 </html>

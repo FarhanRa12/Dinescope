@@ -4,19 +4,13 @@
         $displayReviews = $reviews ?? collect();
     @endphp
 
-    <!-- Bar Pencarian Ulasan & Filter -->
-    <form action="{{ route('menus.index') }}#section-ulasan" method="GET" class="relative flex items-center justify-center mb-10">
+    <!-- Filter Bintang Ulasan -->
+    <form action="{{ route('menus.index') }}#section-ulasan" method="GET" class="flex items-center justify-end mb-8">
         @if(request('q')) <input type="hidden" name="q" value="{{ request('q') }}"> @endif
         @if(request('category')) <input type="hidden" name="category" value="{{ request('category') }}"> @endif
         @if(request('rating')) <input type="hidden" name="rating" value="{{ request('rating') }}"> @endif
 
-        <div class="w-full max-w-[520px]">
-            <input type="text" name="q_ulasan" value="{{ request('q_ulasan') }}" placeholder="Cari Ulasan"
-                class="w-full h-[36px] px-6 rounded-full bg-[#D9D9D9] text-[#241910] placeholder-[#5A5A5A] text-[13.5px] font-medium text-center focus:outline-none focus:ring-2 focus:ring-[#B88935]">
-        </div>
-
-        <!-- Dropdown Filter Bintang di Kanan -->
-        <div class="sm:absolute sm:right-0 ml-4 flex items-center gap-3">
+        <div class="flex items-center gap-3">
             <select name="bintang" onchange="this.form.submit()" aria-label="Filter Ulasan"
                 class="bg-transparent text-[#F5EFE6] hover:text-[#C89D4C] text-[14px] font-semibold cursor-pointer focus:outline-none">
                 <option value="" class="bg-[#241910]">Filter</option>
@@ -27,7 +21,7 @@
                 <option value="1" class="bg-[#241910]" {{ request('bintang') == '1' ? 'selected' : '' }}>★☆☆☆☆ (1)</option>
             </select>
 
-            @if(request()->hasAny(['q_ulasan', 'bintang']))
+            @if(request()->filled('bintang'))
                 <a href="{{ route('menus.index') }}#section-ulasan" class="text-[12px] text-[#C89D4C] hover:underline">
                     Reset
                 </a>
