@@ -1,28 +1,8 @@
 <!-- SECTION 2: ULASAN (FILE TERPISAH) -->
 <section id="section-ulasan" class="mt-16 pt-10 border-t border-[#4A382B] scroll-mt-6">
-   @php
-    $dummyReviews = collect([
-        (object)['nama' => 'Fariz Tubagus I.', 'jam' => '13:21', 'waktu' => '3 week ago', 'rating' => 5, 'komentar' => 'Recomend'],
-        (object)['nama' => 'Marcus T.', 'jam' => '13:00', 'waktu' => '2 weeks ago', 'rating' => 5, 'komentar' => 'Makanannya enak, Pelayanan Ramah'],
-        (object)['nama' => 'Muzhaffar F.', 'jam' => '14:50', 'waktu' => '1 years ago', 'rating' => 5, 'komentar' => 'Lokasi Resto strategis Makanannya juga enak'],
-        (object)['nama' => 'Daniel F.', 'jam' => '09:07', 'waktu' => '1 weeks ago', 'rating' => 4, 'komentar' => 'Tempatnya bersih'],
-        (object)['nama' => 'Nasrul S.', 'jam' => '15:31', 'waktu' => '3 weeks ago', 'rating' => 3, 'komentar' => 'Kurang Recomend'],
-        (object)['nama' => 'Aisha G.', 'jam' => '13:00', 'waktu' => '2 weeks ago', 'rating' => 1, 'komentar' => 'Kureng, Pelayannya jutek'],
-    ]);
-
-    if (isset($reviews) && $reviews->isNotEmpty()) {
-        $displayReviews = $reviews;
-    } elseif (request()->filled('q_ulasan') || request()->filled('bintang')) {
-        // Filter data dummy jika database masih kosong tapi user memakai filter/pencarian
-        $displayReviews = $dummyReviews
-            ->when(request('bintang'), fn($col, $star) => $col->where('rating', (int) $star))
-            ->when(request('q_ulasan'), fn($col, $q) => $col->filter(
-                fn($item) => stripos($item->komentar, $q) !== false || stripos($item->nama, $q) !== false
-            ));
-    } else {
-        $displayReviews = $dummyReviews;
-    }
-@endphp
+    @php
+        $displayReviews = $reviews ?? collect();
+    @endphp
 
     <!-- Bar Pencarian Ulasan & Filter -->
     <form action="{{ route('menus.index') }}#section-ulasan" method="GET" class="relative flex items-center justify-center mb-10">
@@ -55,20 +35,19 @@
         </div>
     </form>
 
-    <!-- Grid Kartu Ulasan (3 Kolom x 2 Baris) -->
+    <!-- Grid Kartu Ulasan -->
     @if($displayReviews->isEmpty())
         <div class="rounded-2xl border border-[#4A382B] bg-[#2B1D13] p-10 text-center">
-            <p class="text-[#C8BDB3] text-[14px]">Ulasan tidak ditemukan.</p>
+            <p class="text-[#C8BDB3] text-[14px]">Belum ada ulasan yang sesuai.</p>
         </div>
     @else
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
             @foreach ($displayReviews as $rev)
                 @php
-                    $namaPengulas = $rev->user->name ?? $rev->nama ?? 'Pengunjung';
-                    $jamUlasan    = isset($rev->created_at) ? $rev->created_at->format('H:i') : ($rev->jam ?? '12:00');
-                    $waktuRelatif = isset($rev->created_at) ? $rev->created_at->diffForHumans() : ($rev->waktu ?? 'Baru saja');
+                    $namaPengulas = $rev->user->name ?? 'Pengunjung';
+                    $jamUlasan    = $rev->created_at ? $rev->created_at->format('H:i') : '-';
+                    $waktuRelatif = $rev->created_at ? $rev->created_at->diffForHumans() : 'Baru saja';
                     $nilaiBintang = (int) ($rev->rating ?? 5);
-                    $isiUlasan    = $rev->comment ?? $rev->komentar ?? '';
                 @endphp
 
                 <div class="rounded-[18px] bg-[#3A2D23] p-6 min-h-[210px] flex flex-col justify-between shadow-sm">
@@ -98,7 +77,10 @@
                         </div>
                     </div>
 
-                    <p class="text-[#F5EFE6] text-[12.5px] font-medium mt-5 ml-3 leading-relaxed">{{ $isiUlasan }}</p>
+                    <div class="mt-5 ml-3">
+                        <span class="text-[11px] text-[#C89D4C] font-semibold">Menu: {{ $rev->menu->name ?? '-' }}</span>
+                        <p class="text-[#F5EFE6] text-[12.5px] font-medium mt-1 leading-relaxed">{{ $rev->comment }}</p>
+                    </div>
                 </div>
             @endforeach
         </div>

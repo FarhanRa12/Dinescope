@@ -6,10 +6,8 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReviewController;
 use Illuminate\Support\Facades\Route;
 
-// Halaman utama
-Route::get('/', function () {
-    return view('welcome');
-});
+// Halaman utama (Beranda)
+Route::get('/', [MenuController::class, 'index'])->name('home');
 
 // Register
 Route::get('/register', [AuthController::class, 'showRegister'])

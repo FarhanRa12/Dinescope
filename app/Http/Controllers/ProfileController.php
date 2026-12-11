@@ -2,28 +2,43 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Review;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
 class ProfileController extends Controller
 {
-    // Menampilkan halaman profil
+    // Menampilkan halaman profil beserta riwayat ulasan pengguna
     public function index()
     {
+        /** @var User $user */
+        $user = Auth::user();
+
+        $reviews = Review::with('menu')
+            ->where('user_id', $user->id)
+            ->latest()
+            ->get();
+
         return view('profile.index', [
-            'user' => auth()->user()
+            'user' => $user,
+            'reviews' => $reviews,
+            'contributionsCount' => $reviews->count(),
+            'avgUserRating' => round((float) ($reviews->avg('rating') ?? 0), 1),
         ]);
     }
 
     // Memperbarui nama dan email
     public function update(Request $request)
     {
+        /** @var User $user */
+        $user = Auth::user();
+
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email,' . auth()->id(),
+            'email' => 'required|email|unique:users,email,' . $user->id,
         ]);
-
-        $user = auth()->user();
 
         $user->update([
             'name' => $request->name,
@@ -40,7 +55,8 @@ class ProfileController extends Controller
             'password' => 'required|min:8|confirmed',
         ]);
 
-        $user = auth()->user();
+        /** @var User $user */
+        $user = Auth::user();
 
         $user->update([
             'password' => Hash::make($request->password),

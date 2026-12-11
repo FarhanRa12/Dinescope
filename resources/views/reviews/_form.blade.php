@@ -1,3 +1,8 @@
+@php
+    $menuList = $menus ?? \App\Models\Menu::orderBy('name')->get();
+    $selectedMenuId = old('menu_id', isset($menu) ? $menu->id : '');
+@endphp
+
 <div class="rounded-[20px] border border-[#5A4433] bg-[#2B1D13] p-6 mb-10">
     <h2 class="text-[18px] font-bold text-[#F5EFE6] mb-1">Bagaimana Pendapatmu?</h2>
     <p class="text-[12px] text-[#9E9389] mb-5">Ulasan yang telah dikirim bersifat permanen dan tidak dapat diubah atau dihapus.</p>
@@ -11,8 +16,10 @@
                 <select id="menu_id" name="menu_id" required
                     class="w-full rounded-xl bg-[#241910] border border-[#4A382B] px-4 py-2.5 text-[13.5px] text-[#F5EFE6] focus:border-[#C89D4C] focus:outline-none">
                     <option value="">-- Pilih Menu --</option>
-                    @foreach($menus as $menuItem)
-                        <option value="{{ $menuItem->id }}">{{ $menuItem->name }}</option>
+                    @foreach($menuList as $menuItem)
+                        <option value="{{ $menuItem->id }}" {{ $selectedMenuId == $menuItem->id ? 'selected' : '' }}>
+                            {{ $menuItem->name }}
+                        </option>
                     @endforeach
                 </select>
             </div>
@@ -59,9 +66,7 @@
     @else
         <div class="rounded-xl bg-[#241910] border border-[#4A382B] p-4 flex flex-wrap items-center justify-between gap-4">
             <p class="text-[13px] text-[#C8BDB3]">Silakan masuk terlebih dahulu untuk memberikan rating dan ulasan menu.</p>
-            @if(Route::has('login'))
-                <a href="{{ route('login') }}" class="px-5 py-2 rounded-lg bg-[#B88935] text-white text-[12.5px] font-semibold">Login Sekarang</a>
-            @endif
+            <a href="{{ route('login') }}" class="px-5 py-2 rounded-lg bg-[#B88935] text-white text-[12.5px] font-semibold">Login Sekarang</a>
         </div>
     @endauth
 </div>
