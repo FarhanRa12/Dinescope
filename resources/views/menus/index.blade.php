@@ -1,3 +1,8 @@
+@php
+    /** @var \Illuminate\Database\Eloquent\Collection<int, \App\Models\Menu> $menus */
+    /** @var \Illuminate\Database\Eloquent\Collection<int, \App\Models\Category> $categories */
+@endphp
+
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
 <head>
@@ -158,47 +163,61 @@
                 </form>
             </div>
 
-            <!-- 4x2 MENU GRID -->
+            <!-- 4x2 MENU GRID TERPISAH PER KATEGORI -->
             @if($menus->isEmpty())
                 <div class="rounded-2xl border border-[#4A382B] bg-[#2B1D13] p-12 text-center">
                     <p class="text-[#C8BDB3] text-[14px]">Menu tidak ditemukan.</p>
                 </div>
             @else
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                    @foreach ($menus as $menu)
-                        @php
-                            $ratingVal = $menu->reviews_avg_rating ? number_format($menu->reviews_avg_rating, 1, ',', '.') : '4,9';
-                        @endphp
-                        <a href="{{ route('menus.show', $menu) }}" class="group bg-white rounded-[16px] p-4 flex flex-col justify-between shadow-sm hover:-translate-y-1 transition duration-200">
-                            <div>
-                                <div class="w-full h-[145px] flex items-center justify-center overflow-hidden rounded-xl mb-3 bg-white relative">
-                                    @if(!$menu->is_available)
-                                        <span class="absolute top-2 left-2 bg-red-600 text-white text-[9px] font-bold px-2 py-0.5 rounded-full">Habis</span>
-                                    @endif
-                                    <img src="{{ $menu->image ? asset('storage/' . $menu->image) : 'https://placehold.co/400x300/ffffff/241910?text=No+Image' }}"
-                                         alt="{{ $menu->name }}"
-                                         class="max-h-full max-w-full object-contain group-hover:scale-105 transition duration-300">
-                                </div>
+                @php
+                    $groupedMenus = $menus->groupBy(fn($item) => $item->category->nama_kategori ?? 'Lainnya');
+                @endphp
 
-                                <h3 class="text-[#1A1A1A] font-bold text-[14px] leading-snug">{{ $menu->name }}</h3>
-                                <p class="text-[#6E6E6E] text-[10.5px] mt-1 line-clamp-1">{{ $menu->description }}</p>
+                <div class="space-y-12">
+                    @foreach ($groupedMenus as $kategoriNama => $items)
+                        <div>
+                            <div class="flex items-center justify-between mb-4 border-b border-[#3D2B1F] pb-2">
+                                <h3 class="text-[18px] font-bold text-[#E0B35C]">{{ $kategoriNama }}</h3>
+                                <span class="text-[12px] text-[#8E7D70]">{{ $items->count() }} menu</span>
                             </div>
 
-                            <div class="flex items-center justify-between pt-4 mt-1">
-                                <span class="text-[#1A1A1A] font-bold text-[12.5px]">
-                                    Rp{{ number_format($menu->price, 0, ',', '.') }}
-                                </span>
-                                <div class="flex items-center gap-1 text-[11px]">
-                                    <span class="text-[#4A4A4A]">★</span>
-                                    <span class="font-bold text-[#2B2B2B]">{{ $ratingVal }}</span>
-                                    <span class="text-[#8E8E8E] text-[10px]">{{ $menu->reviews_count }} ulasan</span>
-                                </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                                @foreach ($items as $menu)
+                                    @php
+                                        $ratingVal = $menu->reviews_avg_rating ? number_format($menu->reviews_avg_rating, 1, ',', '.') : '4,9';
+                                    @endphp
+                                    <a href="{{ route('menus.show', $menu) }}" class="group bg-white rounded-[16px] p-4 flex flex-col justify-between shadow-sm hover:-translate-y-1 transition duration-200">
+                                        <div>
+                                            <div class="w-full h-[145px] flex items-center justify-center overflow-hidden rounded-xl mb-3 bg-[#F5EFE6] relative">
+                                                @if(!$menu->is_available)
+                                                    <span class="absolute top-2 left-2 z-10 bg-red-600 text-white text-[9px] font-bold px-2 py-0.5 rounded-full">Habis</span>
+                                                @endif
+                                                <img src="{{ $menu->image ? asset('storage/' . $menu->image) : 'https://placehold.co/400x300/2B1D13/F5EFE6?text=' . urlencode($menu->name) }}"
+                                                    alt="{{ $menu->name }}"
+                                                    class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                                            </div>
+
+                                            <h3 class="text-[#1A1A1A] font-bold text-[14px] leading-snug">{{ $menu->name }}</h3>
+                                            <p class="text-[#6E6E6E] text-[10.5px] mt-1 line-clamp-1">{{ $menu->description }}</p>
+                                        </div>
+
+                                        <div class="flex items-center justify-between pt-4 mt-1">
+                                            <span class="text-[#1A1A1A] font-bold text-[12.5px]">
+                                                Rp{{ number_format($menu->price, 0, ',', '.') }}
+                                            </span>
+                                            <div class="flex items-center gap-1 text-[11px]">
+                                                <span class="text-[#4A4A4A]">★</span>
+                                                <span class="font-bold text-[#2B2B2B]">{{ $ratingVal }}</span>
+                                                <span class="text-[#8E8E8E] text-[10px]">{{ $menu->reviews_count }} ulasan</span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                @endforeach
                             </div>
-                        </a>
+                        </div>
                     @endforeach
                 </div>
             @endif
-        </section>
 
         {{-- MEMANGGIL FILE ULASAN TERPISAH --}}
         @include('menus._ulasan')

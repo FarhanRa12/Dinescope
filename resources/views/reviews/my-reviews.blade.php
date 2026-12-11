@@ -15,7 +15,7 @@
                 <a href="{{ route('menus.index') }}"><img src="{{ asset('images/dine-scope.png') }}" alt="Dinescope" class="h-[46px]"></a>
                 <nav class="hidden md:flex items-center gap-8 text-[13.5px] font-medium">
                     <a href="{{ route('menus.index') }}" class="text-[#8E7D70] hover:text-[#D5C7BA]">Jelajah restoran</a>
-                    <a href="{{ route('reviews.index') }}" class="text-[#8E7D70] hover:text-[#D5C7BA]">Rating &amp; Ulasan</a>
+                    <a href="{{ route('reviews.index') }}" class="text-[#8E7D70] hover:text-[#D5C7BA]">Rating & Ulasan</a>
                     <a href="{{ route('reviews.my') }}" class="text-[#C89D4C]">Ulasan saya</a>
                 </nav>
             </div>
@@ -26,7 +26,9 @@
         <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
             <div>
                 <h1 class="text-[24px] font-extrabold text-[#B48A3E]">Riwayat Ulasan Saya</h1>
-                <p class="text-[12.5px] text-[#C8BDB3] mt-1">Total {{ $reviews->count() }} ulasan · Rata-rata rating Anda: ★ {{ str_replace('.', ',', $avgUserRating) }}</p>
+                <p class="text-[12.5px] text-[#C8BDB3] mt-1">
+                    Kontribusi: <strong class="text-white">{{ $reviews->count() }} ulasan</strong> · Rata-rata rating Anda: ★ {{ number_format($avgUserRating, 1, ',', '.') }}
+                </p>
             </div>
             <a href="{{ route('reviews.index') }}" class="px-4 py-2 rounded-lg bg-[#B88935] text-white text-[12.5px] font-semibold">
                 + Tulis Ulasan Baru
@@ -37,16 +39,19 @@
             @forelse($reviews as $rev)
                 <div class="rounded-[18px] bg-[#3A2D23] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div class="space-y-1.5">
-                        <div class="flex items-center gap-3">
+                        <div class="flex flex-wrap items-center gap-3">
                             <a href="{{ $rev->menu ? route('menus.show', $rev->menu) : '#' }}" class="text-[16px] font-bold text-[#F5EFE6] hover:text-[#C89D4C]">
                                 {{ $rev->menu->name ?? 'Menu Dihapus' }}
                             </a>
                             <span class="text-[11px] text-[#9E9389]">{{ $rev->created_at->format('d M Y, H:i') }}</span>
                         </div>
-                        <div class="flex items-center gap-1">
-                            @for($i = 1; $i <= 5; $i++)
-                                <span class="text-[16px] {{ $i <= $rev->rating ? 'text-[#FACC15]' : 'text-[#8E8E8E]' }}">★</span>
-                            @endfor
+                        <div class="flex flex-wrap items-center gap-3">
+                            <div class="flex items-center gap-1">
+                                @for($i = 1; $i <= 5; $i++)
+                                    <span class="text-[16px] {{ $i <= $rev->rating ? 'text-[#FACC15]' : 'text-[#8E8E8E]' }}">★</span>
+                                @endfor
+                            </div>
+                            <span class="text-[11px] text-[#C8BDB3]">(Rasa {{ $rev->taste_rating }}/5 · Penyajian {{ $rev->presentation_rating }}/5)</span>
                         </div>
                         <p class="text-[13px] text-[#E5DDD5]">{{ $rev->comment }}</p>
                     </div>

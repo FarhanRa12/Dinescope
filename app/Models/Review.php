@@ -15,6 +15,19 @@ class Review extends Model
         'comment',
     ];
 
+    protected $casts = [
+        'rating'              => 'integer',
+        'taste_rating'        => 'integer',
+        'presentation_rating' => 'integer',
+    ];
+
+    protected static function booted(): void
+    {
+        // Ulasan bersifat permanen (tidak dapat di-update atau dihapus)
+        static::updating(fn () => false);
+        static::deleting(fn () => false);
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class);
