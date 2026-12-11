@@ -13,7 +13,7 @@ class AdminController extends Controller
     public function dashboard()
     {
         $totalMenu = Schema::hasTable('menus') ? DB::table('menus')->count() : 0;
-        $totalPengguna = User::where('role', 'user')->count();
+        $totalPengguna = User::where('role', '!=', 'admin')->count();
         $totalUlasan = Schema::hasTable('reviews') ? DB::table('reviews')->count() : 0;
 
         $avgRating = 0;
@@ -99,6 +99,13 @@ class AdminController extends Controller
             'updated_at' => now(),
         ];
 
+        if (Schema::hasColumn('menus', 'category_id')) {
+            $categoryId = $request->input('category_id')
+                ?? (Schema::hasTable('categories') ? DB::table('categories')->value('id') : null);
+            if ($categoryId) {
+                $data['category_id'] = $categoryId;
+            }
+        }
         if (Schema::hasColumn('menus', 'is_available')) {
             $data['is_available'] = $request->is_available;
         }
@@ -145,7 +152,7 @@ class AdminController extends Controller
     public function users(Request $request)
     {
         $search = $request->query('q');
-        $users = User::where('role', 'user')
+        $users = User::where('role', '!=', 'admin')
             ->when($search, function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('name', 'like', "%{$search}%")
@@ -160,7 +167,7 @@ class AdminController extends Controller
 
     public function updateUser(Request $request, $id)
     {
-        $user = User::where('role', 'user')->findOrFail($id);
+        $user = User::where('role', '!=', 'admin')->findOrFail($id);
 
         $request->validate([
             'name' => 'required|string|max:255',
@@ -177,7 +184,7 @@ class AdminController extends Controller
 
     public function destroyUser($id)
     {
-        $user = User::where('role', 'user')->findOrFail($id);
+        $user = User::where('role', '!=', 'admin')->findOrFail($id);
         $user->delete();
         return back()->with('success', 'Akun pengguna berhasil dihapus!');
     }
