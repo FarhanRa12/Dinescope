@@ -112,20 +112,26 @@
                 </div>
             </div>
 
-            <div class="lg:col-span-6 grid grid-cols-12 gap-3 h-[230px]">
-                <div class="col-span-5 h-full rounded-xl overflow-hidden bg-[#180F0A]">
-                    <img src="{{ asset('images/galeri-1.jpg') }}" alt="Suasana Restoran" class="w-full h-full object-cover">
+            <!-- INTERIOR RESTORAN & EKSTERIOR DINESCOPE -->
+            <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-3 h-[230px]">
+                <div class="relative rounded-xl overflow-hidden bg-[#180F0A] h-full group">
+                    <img src="{{ asset('images/interior.jpg') }}"
+                         onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80';"
+                         alt="Interior Restoran"
+                         class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                    <span class="absolute bottom-3 left-3 bg-black/65 backdrop-blur-sm text-[#F5EFE6] text-[11px] font-semibold px-3 py-1 rounded-full">
+                        Interior Restoran
+                    </span>
                 </div>
-                <div class="col-span-7 grid grid-rows-2 gap-3 h-full">
-                    <div class="rounded-xl overflow-hidden bg-[#180F0A]">
-                        <img src="{{ asset('images/galeri-2.jpg') }}" alt="Interior Restoran" class="w-full h-full object-cover">
-                    </div>
-                    <div class="relative rounded-xl overflow-hidden bg-[#180F0A]">
-                        <img src="{{ asset('images/galeri-3.jpg') }}" alt="Galeri Dinescope" class="w-full h-full object-cover">
-                        <button type="button" class="absolute bottom-3 right-3 bg-white hover:bg-neutral-100 text-[#241910] text-[11px] font-semibold px-4 py-1.5 rounded-full shadow">
-                            Lihat 24 foto
-                        </button>
-                    </div>
+
+                <div class="relative rounded-xl overflow-hidden bg-[#180F0A] h-full group">
+                    <img src="{{ asset('images/eksterior.jpg') }}"
+                         onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=800&q=80';"
+                         alt="Eksterior Dinescope"
+                         class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                    <span class="absolute bottom-3 left-3 bg-black/65 backdrop-blur-sm text-[#F5EFE6] text-[11px] font-semibold px-3 py-1 rounded-full">
+                        Eksterior Dinescope
+                    </span>
                 </div>
             </div>
         </section>
