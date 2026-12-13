@@ -2,10 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use App\Models\User;
+use Illuminate\Support\Facades\Route;
 
 class AuthController extends Controller
 {
@@ -40,7 +41,7 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
-    // Memproses login
+    // Memproses login dan mengarahkan ke Beranda / Dashboard
     public function login(Request $request)
     {
         $credentials = $request->validate([
@@ -50,7 +51,12 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
-            return redirect()->intended('/');
+
+            if (Auth::user()->role === 'admin' && Route::has('admin.dashboard')) {
+                return redirect()->route('admin.dashboard');
+            }
+
+            return redirect()->intended(route('menus.index'));
         }
 
         return back()->withErrors([
