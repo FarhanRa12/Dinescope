@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProfileController;
@@ -8,7 +9,14 @@ use App\Http\Controllers\Admin\AdminController;
 
 // Halaman utama
 Route::get('/', function () {
-    return view('login');
+    if (Auth::check()) {
+        if (Auth::user()->role === 'admin') {
+            return redirect()->route('admin.dashboard');
+        }
+        return redirect()->route('profile.index');
+    }
+
+    return view('auth.login');
 });
 
 // Register
