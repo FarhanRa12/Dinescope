@@ -14,7 +14,9 @@ class Menu extends Model
         'image', 
         'is_available'
     ];
-    
+
+    protected $appends = ['average_rating'];
+
     public function category()
     {
         return $this->belongsTo(Category::class);
@@ -23,5 +25,12 @@ class Menu extends Model
     public function reviews()
     {
         return $this->hasMany(Review::class);
+    }
+
+    public function getAverageRatingAttribute(): float
+    {
+        $avg = $this->reviews_avg_rating ?? $this->reviews()->avg('rating');
+
+        return $avg ? round((float) $avg, 1) : 0.0;
     }
 }

@@ -1,13 +1,13 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\MenuController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReviewController;
+use Illuminate\Support\Facades\Route;
 
-// Halaman utama
-Route::get('/', function () {
-    return view('login');
-});
+// Halaman utama (Beranda)
+Route::get('/', [MenuController::class, 'index'])->name('home');
 
 // Register
 Route::get('/register', [AuthController::class, 'showRegister'])
@@ -48,19 +48,24 @@ Route::post('/reset-password', [AuthController::class, 'resetPassword'])
 Route::post('/logout', [AuthController::class, 'logout'])
     ->name('logout');
 
-// User Profile
-Route::middleware('auth')->group(function () {
+// Katalog Menu & Daftar Ulasan Publik
+Route::get('/katalog-menu', [MenuController::class, 'index'])->name('menus.index');
+Route::get('/menus/{menu}', [MenuController::class, 'show'])->name('menus.show');
+Route::get('/ulasan', [ReviewController::class, 'index'])->name('reviews.index');
 
-    // Menampilkan profil
+// Route Khusus Pengguna yang Sudah Login
+Route::middleware('auth')->group(function () {
+    // User Profile
     Route::get('/profile', [ProfileController::class, 'index'])
         ->name('profile.index');
 
-    // Memperbarui nama dan email
     Route::put('/profile', [ProfileController::class, 'update'])
         ->name('profile.update');
 
-    // Memperbarui password
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])
         ->name('profile.password');
 
+    // Fitur Rating & Review
+    Route::post('/ulasan', [ReviewController::class, 'store'])->name('reviews.store');
+    Route::get('/ulasan-saya', [ReviewController::class, 'myReviews'])->name('reviews.my');
 });
