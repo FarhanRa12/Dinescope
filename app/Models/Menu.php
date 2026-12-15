@@ -14,6 +14,10 @@ class Menu extends Model
         'image', 
         'is_available'
     ];
+
+    protected $casts = [
+        'is_available' => 'boolean',
+    ];
     
     public function category()
     {
