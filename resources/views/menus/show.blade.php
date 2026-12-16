@@ -24,9 +24,21 @@
 
         <!-- Kartu Detail Utama Menu -->
         <div class="rounded-[22px] border border-[#5A4433] bg-[#2B1D13] p-6 md:p-8 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-            <div class="md:col-span-5 bg-white rounded-2xl p-6 h-[280px] flex items-center justify-center">
-                <img src="{{ $menu->image ? asset('storage/' . basename($menu->image)) : 'https://placehold.co/400x300/ffffff/241910?text=No+Image' }}"
-                     alt="{{ $menu->name }}" class="max-h-full max-w-full object-contain">
+            @php
+                $mainFallback = 'https://placehold.co/400x300/2B1D13/F5EFE6?text=' . urlencode($menu->name);
+                $mainPath = $menu->image ? ltrim($menu->image, '/') : null;
+                $mainImgSrc = !$mainPath
+                    ? $mainFallback
+                    : (\Illuminate\Support\Str::startsWith($mainPath, ['http://', 'https://'])
+                        ? $mainPath
+                        : asset('storage/' . $mainPath));
+            @endphp
+            <!-- BAGIAN 1 YANG DISESUAIKAN: Foto Utama Penuh (object-cover) -->
+            <div class="md:col-span-5 bg-[#180F0A] rounded-2xl overflow-hidden h-[280px] w-full">
+                <img src="{{ $mainImgSrc }}"
+                     onerror="this.onerror=null;this.src='{{ $mainFallback }}';"
+                     alt="{{ $menu->name }}"
+                     class="w-full h-full object-cover">
             </div>
 
             <div class="md:col-span-7 space-y-4">
@@ -103,9 +115,23 @@
                 <h2 class="text-[18px] font-bold text-[#B48A3E] mb-4">Menu Lainnya di {{ $menu->category->nama_kategori ?? 'Kategori Ini' }}</h2>
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
                     @foreach($relatedMenus as $item)
+                        @php
+                            $relFallback = 'https://placehold.co/300x200/2B1D13/F5EFE6?text=' . urlencode($item->name);
+                            $relPath = $item->image ? ltrim($item->image, '/') : null;
+                            $relImgSrc = !$relPath
+                                ? $relFallback
+                                : (\Illuminate\Support\Str::startsWith($relPath, ['http://', 'https://'])
+                                    ? $relPath
+                                    : asset('storage/' . $relPath));
+                        @endphp
+                        <!-- BAGIAN 2 YANG DISESUAIKAN: Foto Kartu Menu Lainnya Penuh (object-cover) -->
                         <a href="{{ route('menus.show', $item) }}" class="bg-white rounded-xl p-3.5 block hover:-translate-y-1 transition">
-                            <img src="{{ $item->image ? asset('storage/' . basename($item->image)) : 'https://placehold.co/300x200/ffffff/241910?text=No+Image' }}"
-                                 class="w-full h-24 object-contain mb-2">
+                            <div class="w-full h-24 rounded-lg overflow-hidden bg-[#F5EFE6] mb-2">
+                                <img src="{{ $relImgSrc }}"
+                                     onerror="this.onerror=null;this.src='{{ $relFallback }}';"
+                                     alt="{{ $item->name }}"
+                                     class="w-full h-full object-cover">
+                            </div>
                             <h4 class="text-[#1A1A1A] font-bold text-[13px] truncate">{{ $item->name }}</h4>
                             <p class="text-[#6E6E6E] text-[12px] font-semibold mt-1">Rp{{ number_format($item->price, 0, ',', '.') }}</p>
                         </a>

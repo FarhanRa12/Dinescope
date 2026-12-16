@@ -222,12 +222,15 @@
                                     @php
                                         $ratingVal = $menu->reviews_avg_rating ? number_format($menu->reviews_avg_rating, 1, ',', '.') : '0,0';
                                         $fallbackImg = 'https://placehold.co/400x300/2B1D13/F5EFE6?text=' . urlencode($menu->name);
-                                        $fileName = $menu->image ? basename($menu->image) : null;
+                                        $imagePath = $menu->image ? ltrim($menu->image, '/') : null;
+                                        $fileName = $imagePath ? basename($imagePath) : null;
 
-                                        if (!$fileName) {
+                                        if (!$imagePath) {
                                             $imgSrc = $fallbackImg;
-                                        } elseif (\Illuminate\Support\Str::startsWith($menu->image, ['http://', 'https://'])) {
-                                            $imgSrc = $menu->image;
+                                        } elseif (\Illuminate\Support\Str::startsWith($imagePath, ['http://', 'https://'])) {
+                                            $imgSrc = $imagePath;
+                                        } elseif (file_exists(public_path('storage/' . $imagePath))) {
+                                            $imgSrc = asset('storage/' . $imagePath);
                                         } elseif (file_exists(public_path('storage/' . $fileName))) {
                                             $imgSrc = asset('storage/' . $fileName);
                                         } elseif (file_exists(public_path('images/' . $fileName))) {
