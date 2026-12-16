@@ -143,10 +143,6 @@
                    class="pb-3.5 font-semibold text-[#C89D4C] border-b-2 border-[#C89D4C] transition">
                     Menu & rating
                 </a>
-                <a href="#section-ulasan" id="tab-ulasan" onclick="setActiveTab('ulasan')"
-                   class="pb-3.5 font-medium text-[#7D6C5E] hover:text-[#D5C7BA] border-b-2 border-transparent transition">
-                    Ulasan (<span id="tab-total-reviews">{{ $totalRestoReviews }}</span>)
-                </a>
             </div>
 
             @guest

@@ -27,9 +27,9 @@ class MenuController extends Controller
             ->when($request->filled('rating'), function ($query) use ($request) {
                 $min = (int) $request->rating;
                 $max = $min + 1;
-                $avgSubquery = 'CAST(COALESCE((SELECT AVG(rating) FROM reviews WHERE reviews.menu_id = menus.id), 0) AS REAL)';
+                $avgSubquery = 'CAST(COALESCE((SELECT AVG(rating) FROM reviews WHERE reviews.menu_id = menus.id), 0) AS DECIMAL(3,2))';
 
-                $query->whereRaw("{$avgSubquery} >= CAST(? AS REAL) AND {$avgSubquery} < CAST(? AS REAL)", [$min, $max]);
+                $query->whereRaw("{$avgSubquery} >= CAST(? AS DECIMAL(3,2)) AND {$avgSubquery} < CAST(? AS DECIMAL(3,2))", [$min, $max]);
             })
             ->latest()
             ->get();
