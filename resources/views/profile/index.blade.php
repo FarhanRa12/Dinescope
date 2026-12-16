@@ -415,9 +415,7 @@
         </div>
 
         <div class="nav-menu">
-            <a href="#">Jelajahi Restoran</a>
-            <a href="#">Ulasan Saya</a>
-            <a href="#">About Us</a>
+           <a href="{{ route('menus.index') }}">Jelajahi Restoran</a>
         </div>
 
         <div class="profile-icon">◉</div>
