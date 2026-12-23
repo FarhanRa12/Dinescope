@@ -52,6 +52,7 @@ Route::post('/logout', [AuthController::class, 'logout'])
 Route::get('/katalog-menu', [MenuController::class, 'index'])->name('menus.index');
 Route::get('/menus/{menu}', [MenuController::class, 'show'])->name('menus.show');
 Route::get('/ulasan', [ReviewController::class, 'index'])->name('reviews.index');
+Route::view('/about', 'about')->name('about');
 
 // Route Khusus Pengguna yang Sudah Login
 Route::middleware('auth')->group(function () {

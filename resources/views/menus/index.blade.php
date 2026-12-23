@@ -32,6 +32,7 @@
                 <nav class="hidden md:flex items-center gap-8 text-[13.5px] font-medium">
                     <a href="{{ route('menus.index') }}" class="text-[#C89D4C] hover:text-[#E0B35C] transition">Jelajah restoran</a>
                     <a href="{{ route('reviews.my') }}" class="text-[#8E7D70] hover:text-[#D5C7BA] transition">Ulasan saya</a>
+                    <a href="{{ route('about') }}" class="text-[#8E7D70] hover:text-[#D5C7BA] transition">About Us</a>
                 </nav>
             </div>
 
