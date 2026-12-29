@@ -21,6 +21,14 @@ class Menu extends Model
 
     protected $appends = ['average_rating'];
 
+    protected function casts(): array
+    {
+        return [
+            'price' => 'integer',
+            'is_available' => 'boolean',
+        ];
+    }
+
     public function category()
     {
         return $this->belongsTo(Category::class);
@@ -33,7 +41,9 @@ class Menu extends Model
 
     public function getAverageRatingAttribute(): float
     {
-        $avg = $this->reviews_avg_rating ?? $this->reviews()->avg('rating');
+        $avg = array_key_exists('reviews_avg_rating', $this->attributes)
+            ? $this->attributes['reviews_avg_rating']
+            : $this->reviews()->avg('rating');
 
         return $avg ? round((float) $avg, 1) : 0.0;
     }

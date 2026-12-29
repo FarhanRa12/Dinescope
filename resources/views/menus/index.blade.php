@@ -32,6 +32,7 @@
                 <nav class="hidden md:flex items-center gap-8 text-[13.5px] font-medium">
                     <a href="{{ route('menus.index') }}" class="text-[#C89D4C] hover:text-[#E0B35C] transition">Jelajah restoran</a>
                     <a href="{{ route('reviews.my') }}" class="text-[#8E7D70] hover:text-[#D5C7BA] transition">Ulasan saya</a>
+                    <a href="{{ route('about') }}" class="text-[#8E7D70] hover:text-[#D5C7BA] transition">About Us</a>
                 </nav>
             </div>
 
@@ -146,6 +147,10 @@
                 <a href="#section-ulasan" id="tab-ulasan" onclick="setActiveTab('ulasan')"
                    class="pb-3.5 font-medium text-[#7D6C5E] hover:text-[#D5C7BA] border-b-2 border-transparent transition">
                     Ulasan (<span id="tab-total-reviews">{{ $totalRestoReviews }}</span>)
+                </a>
+                <a href="#section-info" id="tab-info" onclick="setActiveTab('info')"
+                   class="pb-3.5 font-medium text-[#7D6C5E] hover:text-[#D5C7BA] border-b-2 border-transparent transition">
+                    Info restoran
                 </a>
             </div>
 
@@ -273,6 +278,9 @@
 
         {{-- MEMANGGIL FILE ULASAN TERPISAH --}}
         @include('menus._ulasan')
+
+        {{-- MEMANGGIL FILE INFORMASI RESTORAN --}}
+        @include('menus._info')
     </main>
 
     <!-- SCRIPT PINDAH TAB AKTIF -->
@@ -280,17 +288,27 @@
         function setActiveTab(tab) {
             const tabMenu = document.getElementById('tab-menu');
             const tabUlasan = document.getElementById('tab-ulasan');
+            const tabInfo = document.getElementById('tab-info');
+
+            const activeClass = 'pb-3.5 font-semibold text-[#C89D4C] border-b-2 border-[#C89D4C] transition';
+            const inactiveClass = 'pb-3.5 font-medium text-[#7D6C5E] hover:text-[#D5C7BA] border-b-2 border-transparent transition';
+
+            tabMenu.className = inactiveClass;
+            tabUlasan.className = inactiveClass;
+            tabInfo.className = inactiveClass;
 
             if (tab === 'ulasan') {
-                tabUlasan.className = 'pb-3.5 font-semibold text-[#C89D4C] border-b-2 border-[#C89D4C] transition';
-                tabMenu.className   = 'pb-3.5 font-medium text-[#7D6C5E] hover:text-[#D5C7BA] border-b-2 border-transparent transition';
+                tabUlasan.className = activeClass;
+            } else if (tab === 'info') {
+                tabInfo.className = activeClass;
             } else {
-                tabMenu.className   = 'pb-3.5 font-semibold text-[#C89D4C] border-b-2 border-[#C89D4C] transition';
-                tabUlasan.className = 'pb-3.5 font-medium text-[#7D6C5E] hover:text-[#D5C7BA] border-b-2 border-transparent transition';
+                tabMenu.className = activeClass;
             }
         }
 
-        if (window.location.hash === '#section-ulasan' || new URLSearchParams(window.location.search).has('q_ulasan') || new URLSearchParams(window.location.search).has('bintang')) {
+        if (window.location.hash === '#section-info') {
+            setActiveTab('info');
+        } else if (window.location.hash === '#section-ulasan' || new URLSearchParams(window.location.search).has('q_ulasan') || new URLSearchParams(window.location.search).has('bintang')) {
             setActiveTab('ulasan');
         }
     </script>

@@ -20,16 +20,16 @@ class MenuController extends Controller
                 $search = $request->q;
                 $query->where(function ($q) use ($search) {
                     $q->where('name', 'like', "%{$search}%")
-                      ->orWhere('description', 'like', "%{$search}%");
+                        ->orWhere('description', 'like', "%{$search}%");
                 });
             })
             ->when($request->filled('category'), fn ($q) => $q->where('category_id', $request->category))
             ->when($request->filled('rating'), function ($query) use ($request) {
                 $min = (int) $request->rating;
                 $max = $min + 1;
-                $avgSubquery = 'CAST(COALESCE((SELECT AVG(rating) FROM reviews WHERE reviews.menu_id = menus.id), 0) AS REAL)';
+                $avgSubquery = 'COALESCE((SELECT AVG(rating) FROM reviews WHERE reviews.menu_id = menus.id), 0)';
 
-                $query->whereRaw("{$avgSubquery} >= CAST(? AS REAL) AND {$avgSubquery} < CAST(? AS REAL)", [$min, $max]);
+                $query->whereRaw("{$avgSubquery} >= ? AND {$avgSubquery} < ?", [$min, $max]);
             })
             ->latest()
             ->get();
@@ -39,7 +39,7 @@ class MenuController extends Controller
                 $search = $request->q_ulasan;
                 $query->where(function ($q) use ($search) {
                     $q->where('comment', 'like', "%{$search}%")
-                      ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$search}%"));
+                        ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$search}%"));
                 });
             })
             ->when($request->filled('bintang'), fn ($q) => $q->where('rating', $request->bintang))
