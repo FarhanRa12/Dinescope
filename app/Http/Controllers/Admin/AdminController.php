@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Category;
+use App\Models\Menu;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 
 class AdminController extends Controller
 {
@@ -50,40 +53,43 @@ class AdminController extends Controller
 
     public function menus(Request $request)
     {
-        $search = $request->query('q');
-        $menus = collect();
-        $totalMenu = 0;
-        $tersedia = 0;
-        $tidakTersedia = 0;
+        $search = trim((string) $request->query('q', ''));
 
-        if (Schema::hasTable('menus')) {
-            $totalMenu = DB::table('menus')->count();
+        $menus = Menu::with('category')
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                      ->orWhere('description', 'like', "%{$search}%");
+                });
+            })
+            ->orderByDesc('id')
+            ->get();
 
-            if (Schema::hasColumn('menus', 'is_available')) {
-                $tersedia = DB::table('menus')->where('is_available', true)->count();
-                $tidakTersedia = DB::table('menus')->where('is_available', false)->count();
-            } else {
-                $tersedia = $totalMenu;
-            }
+        $categories = Category::orderBy('nama_kategori')->get();
 
-            $query = DB::table('menus');
-            if ($search) {
-                $query->where('name', 'like', "%{$search}%");
-            }
-            $menus = $query->orderByDesc('id')->get();
-        }
+        $totalMenu = Menu::count();
+        $tersedia = Menu::where('is_available', true)->count();
+        $tidakTersedia = Menu::where('is_available', false)->count();
 
-        return view('admin.menu', compact('menus', 'totalMenu', 'tersedia', 'tidakTersedia', 'search'));
+        return view('admin.menu', compact(
+            'menus',
+            'categories',
+            'totalMenu',
+            'tersedia',
+            'tidakTersedia',
+            'search'
+        ));
     }
 
     public function storeMenu(Request $request)
     {
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'price' => 'required|numeric|min:0',
-            'description' => 'nullable|string',
+        $validated = $request->validate([
+            'category_id'  => 'required|exists:categories,id',
+            'name'         => 'required|string|max:255',
+            'price'        => 'required|numeric|min:0',
+            'description'  => 'nullable|string',
             'is_available' => 'required|boolean',
-            'image' => 'nullable|image|max:2048',
+            'image'        => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 
         $imagePath = null;
@@ -91,62 +97,65 @@ class AdminController extends Controller
             $imagePath = $request->file('image')->store('menus', 'public');
         }
 
-        $data = [
-            'name' => $request->name,
-            'price' => $request->price,
-            'description' => $request->description,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ];
+        Menu::create([
+            'category_id'  => $validated['category_id'],
+            'name'         => $validated['name'],
+            'price'        => $validated['price'],
+            'description'  => $validated['description'] ?? null,
+            'is_available' => $request->boolean('is_available'),
+            'image'        => $imagePath,
+        ]);
 
-        if (Schema::hasColumn('menus', 'category_id')) {
-            $categoryId = $request->input('category_id')
-                ?? (Schema::hasTable('categories') ? DB::table('categories')->value('id') : null);
-            if ($categoryId) {
-                $data['category_id'] = $categoryId;
-            }
-        }
-        if (Schema::hasColumn('menus', 'is_available')) {
-            $data['is_available'] = $request->is_available;
-        }
-        if (Schema::hasColumn('menus', 'image') && $imagePath) {
-            $data['image'] = $imagePath;
-        }
-
-        DB::table('menus')->insert($data);
-
-        return back()->with('success', 'Menu berhasil ditambahkan!');
+        return redirect()->route('admin.menu.index')
+            ->with('success', 'Menu berhasil ditambahkan!');
     }
 
     public function updateMenu(Request $request, $id)
     {
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'price' => 'required|numeric|min:0',
-            'description' => 'nullable|string',
+        $menu = Menu::findOrFail($id);
+
+        $validated = $request->validate([
+            'category_id'  => 'required|exists:categories,id',
+            'name'         => 'required|string|max:255',
+            'price'        => 'required|numeric|min:0',
+            'description'  => 'nullable|string',
             'is_available' => 'required|boolean',
+            'image'        => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 
         $data = [
-            'name' => $request->name,
-            'price' => $request->price,
-            'description' => $request->description,
-            'updated_at' => now(),
+            'category_id'  => $validated['category_id'],
+            'name'         => $validated['name'],
+            'price'        => $validated['price'],
+            'description'  => $validated['description'] ?? null,
+            'is_available' => $request->boolean('is_available'),
         ];
 
-        if (Schema::hasColumn('menus', 'is_available')) {
-            $data['is_available'] = $request->is_available;
+        if ($request->hasFile('image')) {
+            if ($menu->image && !str_starts_with($menu->image, 'http') && Storage::disk('public')->exists($menu->image)) {
+                Storage::disk('public')->delete($menu->image);
+            }
+            $data['image'] = $request->file('image')->store('menus', 'public');
         }
 
-        DB::table('menus')->where('id', $id)->update($data);
+        $menu->update($data);
 
-        return back()->with('success', 'Data menu berhasil diperbarui!');
+        return redirect()->route('admin.menu.index')
+            ->with('success', 'Data menu berhasil diperbarui!');
     }
 
     public function destroyMenu($id)
     {
-        DB::table('menus')->where('id', $id)->delete();
-        return back()->with('success', 'Menu berhasil dihapus!');
+        $menu = Menu::findOrFail($id);
+
+        if ($menu->image && !str_starts_with($menu->image, 'http') && Storage::disk('public')->exists($menu->image)) {
+            Storage::disk('public')->delete($menu->image);
+        }
+
+        $menu->delete();
+
+        return redirect()->route('admin.menu.index')
+            ->with('success', 'Menu berhasil dihapus!');
     }
 
     public function users(Request $request)
