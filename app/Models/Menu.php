@@ -7,18 +7,20 @@ use Illuminate\Database\Eloquent\Model;
 class Menu extends Model
 {
     protected $fillable = [
-        'category_id', 
-        'name', 
-        'description', 
-        'price', 
-        'image', 
-        'is_available'
+        'category_id',
+        'name',
+        'description',
+        'price',
+        'image',
+        'is_available',
     ];
 
     protected $casts = [
         'is_available' => 'boolean',
     ];
-    
+
+    protected $appends = ['average_rating'];
+
     public function category()
     {
         return $this->belongsTo(Category::class);
@@ -27,5 +29,12 @@ class Menu extends Model
     public function reviews()
     {
         return $this->hasMany(Review::class);
+    }
+
+    public function getAverageRatingAttribute(): float
+    {
+        $avg = $this->reviews_avg_rating ?? $this->reviews()->avg('rating');
+
+        return $avg ? round((float) $avg, 1) : 0.0;
     }
 }

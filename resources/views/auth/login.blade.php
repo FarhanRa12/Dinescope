@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -102,12 +101,28 @@
             text-align: center;
         }
 
+        /* LUPA PASSWORD */
+        .forgot-password {
+            display: block;
+            text-align: right;
+            color: #c99a00;
+            font-size: 11px;
+            text-decoration: none;
+            margin-top: -20px;
+            margin-bottom: 8px;
+        }
+
+        .forgot-password:hover {
+            color: #d2a000;
+            text-decoration: underline;
+        }
+
         /* TOMBOL */
         .button-group {
             width: 100%;
             display: flex;
             gap: 10px;
-            margin-top: 75px;
+            margin-top: 0;
         }
 
         .button-group button,
@@ -124,7 +139,7 @@
             font-family: Arial, sans-serif;
         }
 
-        /* KEMBALI */
+        /* DAFTAR */
         .back-button {
             background: transparent;
             border: 1px solid #a77d00;
@@ -168,7 +183,7 @@
             }
 
             .button-group {
-                margin-top: 65px;
+                margin-top: 0;
             }
         }
     </style>
@@ -241,12 +256,17 @@
                 @enderror
             </div>
 
+            <!-- LUPA PASSWORD -->
+            <a href="{{ route('password.request') }}" class="forgot-password">
+                Lupa Password?
+            </a>
+
             <!-- TOMBOL -->
             <div class="button-group">
 
                 <a href="{{ route('register') }}" class="back-button">
-    Daftar
-</a>
+                    Daftar
+                </a>
 
                 <button type="submit" class="login-button">
                     Login

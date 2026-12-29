@@ -1,0 +1,82 @@
+<!-- SECTION 2: ULASAN (FILE TERPISAH) -->
+<section id="section-ulasan" class="mt-16 pt-10 border-t border-[#4A382B] scroll-mt-6">
+    @php
+        $displayReviews = $reviews ?? collect();
+    @endphp
+
+    <!-- Filter Bintang Ulasan -->
+    <form action="{{ route('menus.index') }}#section-ulasan" method="GET" class="flex items-center justify-end mb-8">
+        @if(request('q')) <input type="hidden" name="q" value="{{ request('q') }}"> @endif
+        @if(request('category')) <input type="hidden" name="category" value="{{ request('category') }}"> @endif
+        @if(request('rating')) <input type="hidden" name="rating" value="{{ request('rating') }}"> @endif
+
+        <div class="flex items-center gap-3">
+            <select name="bintang" onchange="this.form.submit()" aria-label="Filter Ulasan"
+                class="bg-transparent text-[#F5EFE6] hover:text-[#C89D4C] text-[14px] font-semibold cursor-pointer focus:outline-none">
+                <option value="" class="bg-[#241910]">Filter</option>
+                <option value="5" class="bg-[#241910]" {{ request('bintang') == '5' ? 'selected' : '' }}>★★★★★ (5)</option>
+                <option value="4" class="bg-[#241910]" {{ request('bintang') == '4' ? 'selected' : '' }}>★★★★☆ (4)</option>
+                <option value="3" class="bg-[#241910]" {{ request('bintang') == '3' ? 'selected' : '' }}>★★★☆☆ (3)</option>
+                <option value="2" class="bg-[#241910]" {{ request('bintang') == '2' ? 'selected' : '' }}>★★☆☆☆ (2)</option>
+                <option value="1" class="bg-[#241910]" {{ request('bintang') == '1' ? 'selected' : '' }}>★☆☆☆☆ (1)</option>
+            </select>
+
+            @if(request()->filled('bintang'))
+                <a href="{{ route('menus.index') }}#section-ulasan" class="text-[12px] text-[#C89D4C] hover:underline">
+                    Reset
+                </a>
+            @endif
+        </div>
+    </form>
+
+    <!-- Grid Kartu Ulasan -->
+    @if($displayReviews->isEmpty())
+        <div class="rounded-2xl border border-[#4A382B] bg-[#2B1D13] p-10 text-center">
+            <p class="text-[#C8BDB3] text-[14px]">Belum ada ulasan yang sesuai.</p>
+        </div>
+    @else
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+            @foreach ($displayReviews as $rev)
+                @php
+                    $namaPengulas = $rev->user->name ?? 'Pengunjung';
+                    $jamUlasan    = $rev->created_at ? $rev->created_at->format('H:i') : '-';
+                    $waktuRelatif = $rev->created_at ? $rev->created_at->diffForHumans() : 'Baru saja';
+                    $nilaiBintang = (int) ($rev->rating ?? 5);
+                @endphp
+
+                <div class="rounded-[18px] bg-[#3A2D23] p-6 min-h-[210px] flex flex-col justify-between shadow-sm">
+                    <div>
+                        <div class="flex items-center gap-4">
+                            <div class="w-[54px] h-[54px] rounded-full bg-[#D9D9D9] shrink-0 overflow-hidden">
+                                @if(!empty($rev->user->avatar))
+                                    <img src="{{ asset('storage/' . $rev->user->avatar) }}" alt="{{ $namaPengulas }}" class="w-full h-full object-cover">
+                                @endif
+                            </div>
+
+                            <div>
+                                <h3 class="text-[#F5EFE6] font-bold text-[18px] leading-snug">{{ $namaPengulas }}</h3>
+                                <div class="flex items-center gap-3 text-[11px] text-[#9E9389] mt-0.5">
+                                    <span>{{ $jamUlasan }}</span>
+                                    <span>{{ $waktuRelatif }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 mt-5 ml-3">
+                            @for ($i = 1; $i <= 5; $i++)
+                                <svg class="w-5 h-5 {{ $i <= $nilaiBintang ? 'text-[#FACC15]' : 'text-[#8E8E8E]' }}" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                                </svg>
+                            @endfor
+                        </div>
+                    </div>
+
+                    <div class="mt-5 ml-3">
+                        <span class="text-[11px] text-[#C89D4C] font-semibold">Menu: {{ $rev->menu->name ?? '-' }}</span>
+                        <p class="text-[#F5EFE6] text-[12.5px] font-medium mt-1 leading-relaxed">{{ $rev->comment }}</p>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    @endif
+</section>
