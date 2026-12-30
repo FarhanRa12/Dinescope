@@ -56,7 +56,7 @@ class AuthController extends Controller
                 return redirect()->route('admin.dashboard');
             }
 
-            return redirect()->intended(route('menus.index'));
+            return redirect()->route('home');
         }
 
         return back()->withErrors([
@@ -79,7 +79,7 @@ class AuthController extends Controller
 
         $user = User::where('email', $request->email)->first();
 
-        if (!$user) {
+        if (! $user) {
             return back()->withErrors([
                 'email' => 'Email tidak ditemukan.',
             ]);
@@ -102,7 +102,7 @@ class AuthController extends Controller
     // Menampilkan halaman verifikasi OTP
     public function showVerifyOtp()
     {
-        if (!session()->has('password_reset_otp')) {
+        if (! session()->has('password_reset_otp')) {
             return redirect()->route('password.request');
         }
 
@@ -119,14 +119,14 @@ class AuthController extends Controller
         $otp = session('password_reset_otp');
         $expires = session('password_reset_expires');
 
-        if (!$otp || !$expires || now()->timestamp > $expires) {
+        if (! $otp || ! $expires || now()->timestamp > $expires) {
             $this->clearPasswordResetSession();
 
             return redirect()->route('password.request')
                 ->withErrors(['email' => 'Kode OTP sudah kedaluwarsa. Silakan ulangi.']);
         }
 
-        if (!Hash::check($request->otp, $otp)) {
+        if (! Hash::check($request->otp, $otp)) {
             return back()->withErrors([
                 'otp' => 'Kode OTP salah.',
             ]);
@@ -148,7 +148,7 @@ class AuthController extends Controller
     // Menampilkan halaman password baru
     public function showResetPassword()
     {
-        if (!session('password_reset_verified')) {
+        if (! session('password_reset_verified')) {
             return redirect()->route('password.request');
         }
 
@@ -158,7 +158,7 @@ class AuthController extends Controller
     // Menyimpan password baru
     public function resetPassword(Request $request)
     {
-        if (!session('password_reset_verified')) {
+        if (! session('password_reset_verified')) {
             return redirect()->route('password.request');
         }
 
@@ -171,7 +171,7 @@ class AuthController extends Controller
             session('password_reset_email')
         )->first();
 
-        if (!$user) {
+        if (! $user) {
             $this->clearPasswordResetSession();
 
             return redirect()->route('password.request')

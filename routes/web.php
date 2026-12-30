@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminAuthController;
+use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\ProfileController;
@@ -69,4 +71,29 @@ Route::middleware('auth')->group(function () {
     // Fitur Rating & Review
     Route::post('/ulasan', [ReviewController::class, 'store'])->name('reviews.store');
     Route::get('/ulasan-saya', [ReviewController::class, 'myReviews'])->name('reviews.my');
+});
+
+// Route Khusus Admin
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('/login', [AdminAuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AdminAuthController::class, 'login'])->name('login.post');
+    Route::post('/logout', [AdminAuthController::class, 'logout'])->name('logout');
+
+    Route::middleware('is_admin')->group(function () {
+        Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
+
+        // Data Menu (CRUD)
+        Route::get('/menu', [AdminController::class, 'menus'])->name('menu.index');
+        Route::post('/menu', [AdminController::class, 'storeMenu'])->name('menu.store');
+        Route::put('/menu/{id}', [AdminController::class, 'updateMenu'])->name('menu.update');
+        Route::delete('/menu/{id}', [AdminController::class, 'destroyMenu'])->name('menu.destroy');
+
+        // Data Pengguna (CRUD)
+        Route::get('/pengguna', [AdminController::class, 'users'])->name('users.index');
+        Route::put('/pengguna/{id}', [AdminController::class, 'updateUser'])->name('users.update');
+        Route::delete('/pengguna/{id}', [AdminController::class, 'destroyUser'])->name('users.destroy');
+
+        // Pantau Ulasan (Read-Only)
+        Route::get('/ulasan', [AdminController::class, 'reviews'])->name('reviews.index');
+    });
 });
