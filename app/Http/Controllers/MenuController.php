@@ -31,6 +31,7 @@ class MenuController extends Controller
 
                 $query->whereRaw("{$avgSubquery} >= ? AND {$avgSubquery} < ?", [$min, $max]);
             })
+            ->orderBy('category_id', 'asc')
             ->latest()
             ->get();
 

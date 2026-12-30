@@ -5,6 +5,7 @@
 
     $totalRestoReviews = $reviews->count();
     $avgRestoRating = $totalRestoReviews > 0 ? number_format($reviews->avg('rating'), 1, ',', '.') : '0,0';
+    $isMenuFiltered = request()->filled('q') || request()->filled('category') || request()->filled('rating');
 @endphp
 
 <!DOCTYPE html>
@@ -144,11 +145,15 @@
                    class="pb-3.5 font-semibold text-[#C89D4C] border-b-2 border-[#C89D4C] transition">
                     Menu & rating
                 </a>
-                <a href="#section-ulasan" id="tab-ulasan" onclick="setActiveTab('ulasan')"
+                <a href="{{ $isMenuFiltered ? route('menus.index') . '#section-ulasan' : '#section-ulasan' }}"
+                   id="tab-ulasan"
+                   @unless($isMenuFiltered) onclick="setActiveTab('ulasan')" @endunless
                    class="pb-3.5 font-medium text-[#7D6C5E] hover:text-[#D5C7BA] border-b-2 border-transparent transition">
                     Ulasan (<span id="tab-total-reviews">{{ $totalRestoReviews }}</span>)
                 </a>
-                <a href="#section-info" id="tab-info" onclick="setActiveTab('info')"
+                <a href="{{ $isMenuFiltered ? route('menus.index') . '#section-info' : '#section-info' }}"
+                   id="tab-info"
+                   @unless($isMenuFiltered) onclick="setActiveTab('info')" @endunless
                    class="pb-3.5 font-medium text-[#7D6C5E] hover:text-[#D5C7BA] border-b-2 border-transparent transition">
                     Info restoran
                 </a>
@@ -196,7 +201,7 @@
                         <option value="1" {{ (string) request('rating') === '1' ? 'selected' : '' }}>★ 1 (1,0 – 1,9)</option>
                     </select>
 
-                    @if(request()->filled('q') || request()->filled('category') || request()->filled('rating'))
+                    @if($isMenuFiltered)
                         <a href="{{ route('menus.index') }}" class="h-[36px] px-3.5 rounded-lg bg-[#3D2B1F] hover:bg-[#4E3728] text-[#E5DDD5] text-[12px] flex items-center">
                             Reset
                         </a>
@@ -279,15 +284,19 @@
             @endif
         </section>
 
-        {{-- MEMANGGIL FILE ULASAN TERPISAH --}}
-        @include('menus._ulasan')
+        @unless($isMenuFiltered)
+            {{-- MEMANGGIL FILE ULASAN TERPISAH --}}
+            @include('menus._ulasan')
 
-        {{-- MEMANGGIL FILE INFORMASI RESTORAN --}}
-        @include('menus._info')
+            {{-- MEMANGGIL FILE INFORMASI RESTORAN --}}
+            @include('menus._info')
+        @endunless
     </main>
 
     <!-- SCRIPT PINDAH TAB AKTIF -->
     <script>
+        const isMenuFiltered = @json($isMenuFiltered);
+
         function setActiveTab(tab) {
             const tabMenu = document.getElementById('tab-menu');
             const tabUlasan = document.getElementById('tab-ulasan');
@@ -309,10 +318,12 @@
             }
         }
 
-        if (window.location.hash === '#section-info') {
-            setActiveTab('info');
-        } else if (window.location.hash === '#section-ulasan' || new URLSearchParams(window.location.search).has('q_ulasan') || new URLSearchParams(window.location.search).has('bintang')) {
-            setActiveTab('ulasan');
+        if (!isMenuFiltered) {
+            if (window.location.hash === '#section-info') {
+                setActiveTab('info');
+            } else if (window.location.hash === '#section-ulasan' || new URLSearchParams(window.location.search).has('q_ulasan') || new URLSearchParams(window.location.search).has('bintang')) {
+                setActiveTab('ulasan');
+            }
         }
     </script>
 </body>
