@@ -41,6 +41,10 @@
                    class="block px-4 py-3 rounded-lg text-sm font-medium transition {{ request()->routeIs('admin.reviews.*') ? 'bg-[#3A261B] text-[#C59B27] border-l-4 border-[#C59B27]' : 'text-gray-200 hover:bg-[#2E1D14]' }}">
                     Pantau Ulasan
                 </a>
+                <a href="{{ route('admin.restaurant-info.edit') }}"
+                   class="block px-4 py-3 rounded-lg text-sm font-medium transition {{ request()->routeIs('admin.restaurant-info.*') ? 'bg-[#3A261B] text-[#C59B27] border-l-4 border-[#C59B27]' : 'text-gray-200 hover:bg-[#2E1D14]' }}">
+                    Info Restoran
+                </a>
 
                 <form action="{{ route('admin.logout') }}" method="POST" class="pt-4">
                     @csrf
