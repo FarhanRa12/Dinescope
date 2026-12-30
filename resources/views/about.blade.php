@@ -54,71 +54,93 @@
     </header>
 
     <!-- KONTEN UTAMA -->
-    <main class="max-w-[1100px] mx-auto px-6 pt-12 space-y-12">
+    <main class="max-w-[1120px] mx-auto px-6 pt-8 space-y-14">
 
-        <!-- Hero Section -->
-        <section class="rounded-[24px] bg-[#2F1E14] border border-[#3D2B1F] p-8 md:p-12">
-            <span class="inline-block text-[11px] font-bold tracking-[0.18em] uppercase text-[#C89D4C] mb-3">
-                Tentang Dinescope
-            </span>
-            <h1 class="text-[28px] md:text-[38px] font-extrabold text-[#F5EFE6] leading-tight max-w-2xl">
-                Menemukan Hidangan Terbaik Melalui Ulasan yang Jujur dan Terpercaya
-            </h1>
-            <p class="mt-4 text-[14.5px] leading-relaxed text-[#C8BDB3] max-w-3xl">
-                Dinescope adalah platform katalog menu dan ulasan kuliner yang dirancang untuk membantu pengunjung
-                mengenal kualitas setiap hidangan sebelum memesan. Melalui informasi menu yang terstruktur dan
-                penilaian langsung dari pelanggan, setiap pengalaman bersantap menjadi lebih terarah.
-            </p>
-        </section>
+        <!-- Breadcrumb -->
+        <nav aria-label="Breadcrumb" class="text-[12.5px] text-[#8E7D70] flex items-center gap-2">
+            <a href="{{ route('menus.index') }}" class="text-[#C89D4C] hover:underline">Beranda</a>
+            <span>/</span>
+            <span class="text-[#F5EFE6] font-medium">About Us</span>
+        </nav>
 
-        <!-- Nilai & Fitur Utama -->
-        <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div class="rounded-[20px] bg-[#3A2D23] border border-[#4A382B] p-6 space-y-3">
-                <div class="w-10 h-10 rounded-xl bg-[#241910] border border-[#B88935]/50 flex items-center justify-center text-[#C89D4C] font-extrabold">
-                    01
-                </div>
-                <h2 class="text-[17px] font-bold text-[#F5EFE6]">Katalog Menu</h2>
-                <p class="text-[13.5px] leading-relaxed text-[#C8BDB3]">
-                    Jelajahi daftar menu berdasarkan kategori, pencarian kata kunci, serta rata-rata rating untuk
-                    menemukan hidangan yang sesuai dengan selera Anda.
+        <!-- Panel Utama -->
+        <section class="relative overflow-hidden rounded-[26px] border border-[#5A4433] min-h-[320px] flex items-center justify-center text-center">
+            <img src="{{ asset('images/interior.jpg') }}"
+                 alt="Interior restoran Dinescope"
+                 class="absolute inset-0 w-full h-full object-cover">
+            <div class="absolute inset-0 bg-[#1B120B]/75 backdrop-blur-[1px]"></div>
+
+            <div class="relative z-10 max-w-2xl px-6 py-14 space-y-4">
+                <h1 class="text-[36px] md:text-[48px] font-extrabold tracking-[0.12em] text-[#C89D4C] leading-none">
+                    DINESCOPE
+                </h1>
+                <p class="text-[18px] md:text-[22px] font-semibold text-[#F5EFE6]">
+                    Tentang Kita
                 </p>
-            </div>
-
-            <div class="rounded-[20px] bg-[#3A2D23] border border-[#4A382B] p-6 space-y-3">
-                <div class="w-10 h-10 rounded-xl bg-[#241910] border border-[#B88935]/50 flex items-center justify-center text-[#C89D4C] font-extrabold">
-                    02
-                </div>
-                <h2 class="text-[17px] font-bold text-[#F5EFE6]">Penilaian Terperinci</h2>
-                <p class="text-[13.5px] leading-relaxed text-[#C8BDB3]">
-                    Setiap ulasan mencakup rating keseluruhan, penilaian cita rasa, penilaian penyajian, serta komentar
-                    langsung dari pelanggan yang telah mencoba menu tersebut.
-                </p>
-            </div>
-
-            <div class="rounded-[20px] bg-[#3A2D23] border border-[#4A382B] p-6 space-y-3">
-                <div class="w-10 h-10 rounded-xl bg-[#241910] border border-[#B88935]/50 flex items-center justify-center text-[#C89D4C] font-extrabold">
-                    03
-                </div>
-                <h2 class="text-[17px] font-bold text-[#F5EFE6]">Integritas Ulasan</h2>
-                <p class="text-[13.5px] leading-relaxed text-[#C8BDB3]">
-                    Setiap akun hanya dapat memberikan satu ulasan untuk setiap menu. Mekanisme ini membantu menjaga
-                    konsistensi penilaian dan kualitas masukan dari pelanggan.
+                <p class="text-[14px] md:text-[15px] leading-relaxed text-[#D8CCC0]">
+                    Dinescope dikembangkan sebagai platform katalog menu dan ulasan kuliner yang membantu pengunjung
+                    mengenal kualitas hidangan secara lebih terarah melalui informasi menu, rating, serta pengalaman
+                    langsung dari pelanggan.
                 </p>
             </div>
         </section>
 
-        <!-- CTA -->
-        <section class="rounded-[20px] bg-[#2F1E14] border border-[#3D2B1F] p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div>
-                <h2 class="text-[20px] font-extrabold text-[#F5EFE6]">Siap menjelajahi menu kami?</h2>
-                <p class="text-[13.5px] text-[#C8BDB3] mt-1">
-                    Lihat daftar hidangan lengkap beserta rating dan ulasan dari pelanggan lainnya.
+        <!-- Bagian Profil Tim -->
+        @php
+            $leadMember = [
+                'initials' => 'EK',
+                'name' => 'Elsya Kania Dewi',
+                'nim' => '2450081016',
+            ];
+
+            $teamMembers = [
+                ['initials' => 'VA', 'name' => 'Vilka Arya Alfian', 'nim' => '2450081021'],
+                ['initials' => 'FT', 'name' => 'Fariz Tubagus Ishak', 'nim' => '2450081030'],
+                ['initials' => 'BN', 'name' => 'Bayu Nugroho', 'nim' => '2450081026'],
+                ['initials' => 'FR', 'name' => 'Farhan Ramadan', 'nim' => '2450081027'],
+            ];
+        @endphp
+
+        <section class="space-y-8">
+            <div class="text-center space-y-2">
+                <span class="inline-block text-[11px] font-bold tracking-[0.18em] uppercase text-[#C89D4C]">
+                    Tim Pengembang
+                </span>
+                <h2 class="text-[24px] md:text-[28px] font-extrabold text-[#F5EFE6]">
+                    Profil Anggota Kelompok
+                </h2>
+                <p class="text-[13.5px] text-[#C8BDB3] max-w-xl mx-auto">
+                    Dinescope dirancang dan dikembangkan bersama oleh tim pengembang Tugas Besar Pemrograman Web Lanjut.
                 </p>
             </div>
-            <a href="{{ route('menus.index') }}"
-                class="shrink-0 h-[42px] px-6 rounded-full bg-[#C89D4C] hover:bg-[#E0B35C] text-[#1E140B] text-[13.5px] font-bold inline-flex items-center justify-center transition">
-                Jelajah Restoran
-            </a>
+
+            <!-- Baris Atas: 1 Kartu di Tengah -->
+            <div class="flex justify-center">
+                <article class="w-full max-w-[270px] rounded-[20px] bg-[#2F1E14] border border-[#5A4433] p-6 text-center space-y-4 hover:border-[#C89D4C] transition">
+                    <div class="w-20 h-20 mx-auto rounded-full bg-[#241910] border-2 border-[#C89D4C] flex items-center justify-center text-[22px] font-extrabold text-[#C89D4C]">
+                        {{ $leadMember['initials'] }}
+                    </div>
+                    <div class="space-y-1">
+                        <h3 class="text-[16px] font-bold text-[#F5EFE6]">{{ $leadMember['name'] }}</h3>
+                        <p class="text-[12.5px] text-[#C8BDB3]">{{ $leadMember['nim'] }}</p>
+                    </div>
+                </article>
+            </div>
+
+            <!-- Baris Bawah: 4 Kartu -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                @foreach($teamMembers as $member)
+                    <article class="rounded-[20px] bg-[#2F1E14] border border-[#4A382B] p-6 text-center space-y-4 hover:border-[#C89D4C] transition">
+                        <div class="w-20 h-20 mx-auto rounded-full bg-[#241910] border-2 border-[#B88935]/70 flex items-center justify-center text-[22px] font-extrabold text-[#C89D4C]">
+                            {{ $member['initials'] }}
+                        </div>
+                        <div class="space-y-1">
+                            <h3 class="text-[16px] font-bold text-[#F5EFE6]">{{ $member['name'] }}</h3>
+                            <p class="text-[12.5px] text-[#C8BDB3]">{{ $member['nim'] }}</p>
+                        </div>
+                    </article>
+                @endforeach
+            </div>
         </section>
 
     </main>
