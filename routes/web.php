@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Admin\RestaurantInfoController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\ProfileController;
@@ -95,5 +96,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         // Pantau Ulasan (Read-Only)
         Route::get('/ulasan', [AdminController::class, 'reviews'])->name('reviews.index');
+
+        // Informasi Restoran (Edit & Update)
+        Route::get('/info-restoran', [RestaurantInfoController::class, 'edit'])->name('restaurant-info.edit');
+        Route::put('/info-restoran', [RestaurantInfoController::class, 'update'])->name('restaurant-info.update');
     });
 });
