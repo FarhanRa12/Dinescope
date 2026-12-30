@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Menu;
+use App\Models\RestaurantInfo;
 use App\Models\Review;
 use Illuminate\Http\Request;
 
@@ -47,7 +48,9 @@ class MenuController extends Controller
             ->latest()
             ->get();
 
-        return view('menus.index', compact('menus', 'categories', 'reviews'));
+        $restaurantInfo = RestaurantInfo::first();
+
+        return view('menus.index', compact('menus', 'categories', 'reviews', 'restaurantInfo'));
     }
 
     public function show(Menu $menu)
